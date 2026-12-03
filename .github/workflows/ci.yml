@@ -56,8 +56,5 @@ jobs:
         run: npm run test:browser -- --project=${{ matrix.browser }}
       - name: Run native Chromium CDP regression
         if: matrix.browser == 'chromium'
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.playwright-browsers
-        run: |
-          chromium_path="$(node -p "require('playwright').chromium.executablePath()")"
-          BROWSER_PATH="$chromium_path" npm run test:edge
+        # The runner-installed browser has the Ubuntu AppArmor sandbox profile.
+        run: npm run test:edge
