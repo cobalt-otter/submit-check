@@ -55,6 +55,8 @@ test("v1 schema and runtime agree on the template, bounds and relative path gram
   const nonRoot = { ...template, topLevel: "any" };
   const maxNames = Array.from({ length: 256 }, (_, index) => "t" + index + ".pdf");
   const longExtension = "." + "𐐀".repeat(31);
+  const maxDepth = "d/".repeat(63) + "r.pdf";
+  const maxLength = "r".repeat(1020) + ".pdf";
   const cases = [
     [template, true],
     [missingLimit, false],
@@ -69,7 +71,13 @@ test("v1 schema and runtime agree on the template, bounds and relative path gram
     [{ ...template, requiredFiles: ["forms/report.pdf"] }, false],
     [{ ...nonRoot, requiredFiles: ["forms/report.pdf"] }, true],
     [{ ...nonRoot, requiredFiles: ["forms/../report.pdf"] }, false],
-    [{ ...nonRoot, requiredFiles: ["forms/\u2028/report.pdf"] }, true],
+    [{ ...nonRoot, requiredFiles: ["forms/\u2028/report.pdf"] }, false],
+    [{ ...nonRoot, requiredFiles: ["forms/*/report.pdf"] }, false],
+    [{ ...nonRoot, requiredFiles: ["forms /report.pdf"] }, false],
+    [{ ...nonRoot, requiredFiles: [maxDepth] }, true],
+    [{ ...nonRoot, requiredFiles: ["d/" + maxDepth] }, false],
+    [{ ...nonRoot, requiredFiles: [maxLength] }, true],
+    [{ ...nonRoot, requiredFiles: ["r" + maxLength] }, false],
     [{ ...nonRoot, requiredFiles: ["forms/\u2028/a\\bad.pdf"] }, false],
     [{ ...nonRoot, requiredFiles: ["F:report.pdf"] }, false],
     [{ ...template, allowedExtensions: [".pdf", longExtension] }, true],
@@ -131,6 +139,9 @@ test("runtime enforces the documented cross-field and case-folding constraints",
   const cases = [
     [1, { ...template, requiredFiles: ["conflict.docx"] }, /requiredFiles.*allowedExtensions/],
     [1, { ...template, allowedExtensions: [".pdf", ".PDF"] }, /allowedExtensions/],
+    [1, { ...template, requiredFiles: ["CON.pdf"] }, /Windows reserved name/],
+    [1, { ...template, requiredFiles: ["甲".repeat(341) + ".pdf"] }, /1024 bytes/],
+    [2, { ...presets.coursework, requiredPatterns: ["CON.*"] }, /Windows reserved name/],
     [2, { ...presets.coursework, allowedExtensions: [".pdf", ".PDF"] }, /allowedExtensions/],
     [2, { ...presets.coursework, requiredPatterns: ["conflict.docx"] }, /requiredPatterns.*allowedExtensions/],
     [2, { ...presets.coursework, forbiddenPatterns: ["report.pdf"] }, /requiredPatterns.*forbiddenPatterns/]

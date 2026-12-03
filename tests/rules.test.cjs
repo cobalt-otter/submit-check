@@ -43,6 +43,18 @@ test("validation protects exact paths from ambiguous or unsafe spellings", () =>
   assert.deepEqual(validateRules({ ...defaults, topLevel: "any", requiredFiles: names }).requiredFiles, names);
 });
 
+test("legacy rules reject Windows reserved filenames and folder components", () => {
+  for (const name of ["CON.pdf", "forms/LpT1.txt/report.pdf", "aux .pdf", "COM¹.pdf"]) {
+    assert.throws(
+      () => validateRules({ ...defaults, topLevel: "any", requiredFiles: [name] }, "en"),
+      { field: "requiredFiles", message: /Windows reserved name/ },
+      name
+    );
+  }
+  const names = ["CONference.pdf", "forms/LPT10/report.pdf", "COM0.pdf"];
+  assert.deepEqual(validateRules({ ...defaults, topLevel: "any", requiredFiles: names }).requiredFiles, names);
+});
+
 test("validation rejects malformed extensions and case-insensitive duplicates", () => {
   for (const extensions of [[], "pdf", ["pdf"], ["."], [".pdf "], [".pdf", ".PDF"]]) {
     assert.throws(() => validateRules({ ...defaults, allowedExtensions: extensions }), /allowedExtensions/);

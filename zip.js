@@ -24,7 +24,8 @@
   const ZIP64_WORD = 0xffff;
   const ZIP64_DWORD = 0xffffffff;
   const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-  const INVALID_PATH_CHARACTER = /[\\:<>|?*"\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  const INVALID_PATH_CHARACTER = /[\\:<>|"\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  const PATH_WILDCARD = /[?*]/u;
   const WINDOWS_DEVICE_NAME = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]|conin\$|conout\$)$/iu;
   const ATTRIBUTE_SYSTEMS = [0, 3, 10, 14, 19]; // DOS, Unix, NTFS, VFAT, macOS
 
@@ -170,15 +171,25 @@
     }
   }
 
+  function pathComponentIssue(component, { allowWildcards = false } = {}) {
+    if (!component || component.endsWith('.') || component.endsWith(' ')
+        || INVALID_PATH_CHARACTER.test(component) || (!allowWildcards && PATH_WILDCARD.test(component))) {
+      return 'unsafePath';
+    }
+    // A fixed device stem remains reserved when a pattern varies only its suffix.
+    if (WINDOWS_DEVICE_NAME.test(component.split('.', 1)[0].trimEnd())) {
+      return 'reservedName';
+    }
+    return null;
+  }
+
   function registerPath(root, name, directory, error) {
     const path = directory ? name.slice(0, -1) : name;
     const segments = path.split('/');
     if (segments.length > LIMITS.maxPathDepth) {
       throw error('pathDepth');
     }
-    if (INVALID_PATH_CHARACTER.test(path) || segments.some((segment) =>
-      !segment || segment.endsWith('.') || segment.endsWith(' ')
-      || WINDOWS_DEVICE_NAME.test(segment.split('.')[0].trimEnd()))) {
+    if (segments.some((segment) => pathComponentIssue(segment))) {
       throw error('unsafePath');
     }
 
@@ -496,7 +507,7 @@
     return { entries: records.map((record) => record.entry), archiveSize: file.size };
   }
 
-  const api = Object.freeze({ readZip, registerPath, LIMITS });
+  const api = Object.freeze({ readZip, registerPath, pathComponentIssue, LIMITS });
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else {

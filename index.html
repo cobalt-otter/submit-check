@@ -53,7 +53,7 @@
           <span class="file-icon" aria-hidden="true">{ }</span>
           <h2 data-copy="rulesHeading">检查规则</h2>
         </div>
-        <p id="rules-help" data-copy="rulesHelp">拖入 JSON 规则，或通过下方的规则编辑器创建。</p>
+        <p id="rules-help" data-copy="rulesHelp">选择或拖入 JSON 规则文件。要从预设开始，请打开「创建规则」，再选择「应用预设」。</p>
         <label class="pick" for="rules-file">
           <span id="rules-action">选择规则文件</span><span class="chevron" aria-hidden="true">→</span>
           <input id="rules-file" type="file" accept=".json,application/json" aria-describedby="rules-help rules-name">
@@ -200,13 +200,13 @@
           </div>
         </details>
         <div class="editor-feedback">
-          <p id="draft-feedback" role="status"></p>
+          <p id="draft-feedback" role="status" tabindex="-1"></p>
           <button class="quiet" id="revert-draft" type="button" data-copy="revertDraft" hidden>舍弃草稿</button>
         </div>
       </div>
     </details>
     <footer class="app-footer">
-      <span lang="en">SubmitCheck v1.0.0</span>
+      <span lang="en">SubmitCheck v1.0.1</span>
     </footer>
     <noscript><p role="alert">请启用 JavaScript 以在本机检查文件。 Enable JavaScript to check files on this device.</p></noscript>
   </main>

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "The SubmitCheck runtime additionally checks case-insensitive suffix uniqueness and compatibility of exact required filenames with the allowed suffixes. It also rejects identical required and forbidden patterns.",
+  "$comment": "The SubmitCheck runtime additionally checks portable path components (including Windows reserved names), case-insensitive suffix uniqueness and compatibility of exact required filenames with the allowed suffixes. It also rejects identical required and forbidden patterns.",
   "title": "SubmitCheck rules v2",
   "type": "object",
   "additionalProperties": false,

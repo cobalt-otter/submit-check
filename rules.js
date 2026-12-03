@@ -1,6 +1,9 @@
 (function (root) {
   "use strict";
 
+  const { LIMITS, pathComponentIssue } = typeof module === "object" && module.exports
+    ? require("./zip.js") : root.SubmitZip;
+
   function freezeRule(rule) {
     for (const value of Object.values(rule)) {
       if (Array.isArray(value)) Object.freeze(value);
@@ -69,8 +72,9 @@
   const maxPatterns = 64;
   const maxPatternLength = 256;
   const maxEntries = 1000;
-  const maxDepth = 64;
-  const invalidPathCharacter = /[\\:<>|"\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  const maxDepth = LIMITS.maxPathDepth;
+  const maxPathBytes = LIMITS.maxNameBytes;
+  const pathEncoder = new TextEncoder();
   const wildcard = /[*?]/u;
 
   function translator(lang) {
@@ -140,16 +144,21 @@
       throw new Error(t("requiredFiles 最多可填 " + maxRequiredFiles + " 个路径。请减少必需文件项。",
         "requiredFiles allows up to " + maxRequiredFiles + " paths. Remove some paths."));
     }
+    const field = "requiredFiles";
+    const invalidPath = t("请在 " + field + " 中填写有效的相对文件路径。请用 / 分隔，最多 " +
+      maxDepth + " 层、" + maxPathBytes + " 字节。",
+      "Use portable relative file paths separated by / in " + field + ", with at most " +
+      maxDepth + " components and " + maxPathBytes + " bytes.");
     const names = new Set();
     for (const name of requiredFiles) {
-      if (typeof name !== "string" || /[\\\u0000-\u001f\u007f]/u.test(name) ||
-          /^[a-z]:/i.test(name) ||
-          name.split("/").some((part) => part === "" || part === "." || part === "..")) {
-        throw new Error(t("请在 requiredFiles 中填写用 / 分隔的相对文件路径。",
-          "Use relative file paths separated by / in requiredFiles."));
+      if (typeof name !== "string" || name.length > maxPathBytes || pathEncoder.encode(name).length > maxPathBytes) {
+        throw rulePathError(field, invalidPath);
       }
-      if (topLevel === "root" && name.includes("/")) {
-        throw new Error(t("topLevel 为 root 时，请在 requiredFiles 中填写不带目录的文件名。",
+      const parts = name.split("/");
+      if (parts.length > maxDepth) throw rulePathError(field, invalidPath);
+      requirePortableRuleComponents(parts, field, invalidPath, t);
+      if (topLevel === "root" && parts.length > 1) {
+        throw rulePathError(field, t("topLevel 为 root 时，请在 requiredFiles 中填写不带目录的文件名。",
           "Use filenames without directories in requiredFiles when topLevel is root."));
       }
       if (names.has(name)) {
@@ -168,14 +177,22 @@
         throw new Error(t(field + " 须为最多含 " + maxPatterns + " 项的数组。无规则可填 []。",
           field + " must be an array of up to " + maxPatterns + " patterns. Use [] for an empty list."));
       }
+      const invalidPath = t(field + " 须填写最长 " + maxPatternLength + " 字符的安全相对路径或通配路径。" +
+        "请用 / 分隔，root 不允许目录，** 须独占一层。",
+        field + " requires safe relative paths or globs up to " + maxPatternLength + " characters. " +
+        "Use / as the separator, omit directories in root mode, and put ** in its own component.");
       const seen = new Set();
       for (const pattern of values) {
-        if (!validPattern(pattern, raw.topLevel)) {
-          throw new Error(t(field + " 须填写最长 " + maxPatternLength + " 字符的安全相对路径或通配路径。" +
-            "请用 / 分隔，root 不允许目录，** 须独占一层。",
-          field + " requires safe relative paths or globs up to " + maxPatternLength + " characters. " +
-            "Use / as the separator, omit directories in root mode, and put ** in its own component."));
+        if (typeof pattern !== "string" || pattern.length > maxPatternLength * 2 ||
+            Array.from(pattern).length > maxPatternLength) {
+          throw rulePathError(field, invalidPath);
         }
+        const parts = pattern.split("/");
+        if (parts.length > maxDepth || (raw.topLevel === "root" && parts.length !== 1) ||
+            parts.some((part) => part.includes("**") && part !== "**")) {
+          throw rulePathError(field, invalidPath);
+        }
+        requirePortableRuleComponents(parts, field, invalidPath, t, { allowWildcards: true });
         if (seen.has(pattern)) {
           throw new Error(t("请删除 " + field + " 中重复的 “" + pattern + "”。",
             "Remove the duplicate “" + pattern + "” in " + field + "."));
@@ -192,15 +209,19 @@
     return raw.requiredPatterns.filter((pattern) => !wildcard.test(pattern));
   }
 
-  function validPattern(pattern, policy) {
-    if (typeof pattern !== "string" || pattern.length > maxPatternLength * 2 ||
-        Array.from(pattern).length > maxPatternLength || invalidPathCharacter.test(pattern)) {
-      return false;
+  function rulePathError(field, message) {
+    return Object.assign(new Error(message), { field });
+  }
+
+  function requirePortableRuleComponents(parts, field, invalidPath, t, options) {
+    for (const part of parts) {
+      const issue = pathComponentIssue(part, options);
+      if (issue === "reservedName") {
+        throw rulePathError(field, t("“" + part + "” 使用了 Windows 保留名称。请在 " + field + " 中更改这个文件或目录名。",
+          "“" + part + "” uses a Windows reserved name. Choose a different file or folder name in " + field + "."));
+      }
+      if (issue) throw rulePathError(field, invalidPath);
     }
-    const parts = pattern.split("/");
-    return parts.length <= maxDepth && (policy !== "root" || parts.length === 1) &&
-      parts.every((part) => part && !part.endsWith(".") && !part.endsWith(" ") &&
-        (!part.includes("**") || part === "**"));
   }
 
   function validateExtensions(extensions, t) {
@@ -274,9 +295,7 @@
     ["optionalPatterns", "optional-pattern"],
     ["forbiddenPatterns", "forbidden-pattern"]
   ];
-  const maxPathBytes = 1024;
   const maxGlobSteps = 2000000;
-  const windowsDevice = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]|conin\$|conout\$)$/iu;
   const statusOrder = { fail: 0, unchecked: 1, pass: 2 };
 
   class GlobWorkLimit extends Error {}
@@ -386,13 +405,12 @@
     const paths = [];
     const issues = [];
     const root = new Map();
-    const encoder = new TextEncoder();
     const fix = t("请修正源文件或目录名称，再重新选择提交。",
       "Correct the name in the source files or folders and select the submission again.");
     for (const entry of entries) {
       const name = entry?.name;
       const directory = entry?.directory;
-      const parts = pathComponents(entry, encoder);
+      const parts = pathComponents(entry);
       if (!parts) {
         const example = typeof name === "string"
           ? " “" + name.slice(0, 120).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, "�")
@@ -425,17 +443,15 @@
     return { paths, issues };
   }
 
-  function pathComponents(entry, encoder) {
+  function pathComponents(entry) {
     const name = entry?.name;
     if (typeof name !== "string" || typeof entry.directory !== "boolean" || name.length > maxPathBytes ||
-        invalidPathCharacter.test(name) || wildcard.test(name) || encoder.encode(name).length > maxPathBytes) {
+        pathEncoder.encode(name).length > maxPathBytes) {
       return null;
     }
     const path = entry.directory && name.endsWith("/") ? name.slice(0, -1) : name;
     const parts = path.split("/");
-    return parts.length <= maxDepth && parts.every((part) =>
-      part && !part.endsWith(".") && !part.endsWith(" ") && !windowsDevice.test(part.split(".")[0].trimEnd()))
-      ? parts : null;
+    return parts.length <= maxDepth && parts.every((part) => !pathComponentIssue(part)) ? parts : null;
   }
 
   function registerPath(root, { parts, directory }) {

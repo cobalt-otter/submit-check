@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-/ErvUV9QHD78RQrvRjKhm/Pl4tAggKgXMbjrmJf0/g4=&#x27; &#x27;sha256-IRXadZ7zRpoxxN+9rcYnYohurpGb+17cj5HH1bnbvw8=&#x27; &#x27;sha256-pSHQoV0DFFJ3RiWR8KN90Ice5UoMW8aNSoiOEDeTC/8=&#x27; &#x27;sha256-Vz/IIVgza2o4DkeiEZ+KnDx/+Hn5iC7r4/Mg5Nyu4Xk=&#x27; &#x27;sha256-LSkQmpns1BvKtvyPSVPP4PqwoNdMc0lmDf+nqKtPJGE=&#x27; &#x27;sha256-XLJUexnvi/P7+ASlElgvOe7oiYnb8nBQ2kucGgk/Bmc=&#x27;; style-src &#x27;sha256-L5BugJayD1NoPXTaCGkSTqGHqK0tSRnk2ov042lO9/A=&#x27;; img-src data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-fzXYQblu4dC5NlrNqaW0MJsMW25IOFF5jIAGupB+O7Q=&#x27; &#x27;sha256-RVB12RoKicD1kwmfZRarVT5PXcw23/VtTN5nmETNvAo=&#x27; &#x27;sha256-pSHQoV0DFFJ3RiWR8KN90Ice5UoMW8aNSoiOEDeTC/8=&#x27; &#x27;sha256-OxwdAt8CHw9pSHnKRXzkwV+2XyX13sJQ+p60d4Gcir0=&#x27; &#x27;sha256-aEjGixciKKwwzaaMucB/iNXRDwUMUGKh+vo2JWWkXpA=&#x27; &#x27;sha256-rDLlO+OaCGio+9Eb7I3zElqsQYOabkjPwjmNr3MsznM=&#x27;; style-src &#x27;sha256-DZUjL5CgJEgu0EH6P9FRhDcv0yBMTVuaswFkiWxywNU=&#x27;; img-src data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f3ec">
   <link rel="icon" href="data:,">
@@ -321,7 +321,9 @@ summary::marker { color: var(--green); }
   font-size: .88rem;
 }
 .editor-feedback p:not(:empty) { margin-top: 8px; overflow-wrap: anywhere; }
-.editor-feedback [data-error=true] { color: #743512; }
+#draft-feedback[data-error=true] { color: #743512; font-size: .88rem; overflow-wrap: anywhere; }
+.form-grid > #draft-feedback { grid-column: 1 / -1; }
+#rules-editor [aria-invalid=true] { border-color: #a8492c; }
 .app-footer { padding: 20px 0 28px; color: var(--muted); font-size: .82rem; }
 @media (max-width: 740px) {
   .wrap { width: min(100% - 32px, 1080px); }
@@ -381,7 +383,7 @@ summary::marker { color: var(--green); }
           <span class="file-icon" aria-hidden="true">{ }</span>
           <h2 data-copy="rulesHeading">检查规则</h2>
         </div>
-        <p id="rules-help" data-copy="rulesHelp">拖入 JSON 规则，或通过下方的规则编辑器创建。</p>
+        <p id="rules-help" data-copy="rulesHelp">选择或拖入 JSON 规则文件。要从预设开始，请打开「创建规则」，再选择「应用预设」。</p>
         <label class="pick" for="rules-file">
           <span id="rules-action">选择规则文件</span><span class="chevron" aria-hidden="true">→</span>
           <input id="rules-file" type="file" accept=".json,application/json" aria-describedby="rules-help rules-name">
@@ -528,13 +530,13 @@ summary::marker { color: var(--green); }
           </div>
         </details>
         <div class="editor-feedback">
-          <p id="draft-feedback" role="status"></p>
+          <p id="draft-feedback" role="status" tabindex="-1"></p>
           <button class="quiet" id="revert-draft" type="button" data-copy="revertDraft" hidden>舍弃草稿</button>
         </div>
       </div>
     </details>
     <footer class="app-footer">
-      <span lang="en">SubmitCheck v1.0.0</span>
+      <span lang="en">SubmitCheck v1.0.1</span>
     </footer>
     <noscript><p role="alert">请启用 JavaScript 以在本机检查文件。 Enable JavaScript to check files on this device.</p></noscript>
   </main>
@@ -565,7 +567,8 @@ summary::marker { color: var(--green); }
   const ZIP64_WORD = 0xffff;
   const ZIP64_DWORD = 0xffffffff;
   const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-  const INVALID_PATH_CHARACTER = /[\\:<>|?*"\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  const INVALID_PATH_CHARACTER = /[\\:<>|"\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  const PATH_WILDCARD = /[?*]/u;
   const WINDOWS_DEVICE_NAME = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]|conin\$|conout\$)$/iu;
   const ATTRIBUTE_SYSTEMS = [0, 3, 10, 14, 19]; // DOS, Unix, NTFS, VFAT, macOS
 
@@ -711,15 +714,25 @@ summary::marker { color: var(--green); }
     }
   }
 
+  function pathComponentIssue(component, { allowWildcards = false } = {}) {
+    if (!component || component.endsWith('.') || component.endsWith(' ')
+        || INVALID_PATH_CHARACTER.test(component) || (!allowWildcards && PATH_WILDCARD.test(component))) {
+      return 'unsafePath';
+    }
+    // A fixed device stem remains reserved when a pattern varies only its suffix.
+    if (WINDOWS_DEVICE_NAME.test(component.split('.', 1)[0].trimEnd())) {
+      return 'reservedName';
+    }
+    return null;
+  }
+
   function registerPath(root, name, directory, error) {
     const path = directory ? name.slice(0, -1) : name;
     const segments = path.split('/');
     if (segments.length > LIMITS.maxPathDepth) {
       throw error('pathDepth');
     }
-    if (INVALID_PATH_CHARACTER.test(path) || segments.some((segment) =>
-      !segment || segment.endsWith('.') || segment.endsWith(' ')
-      || WINDOWS_DEVICE_NAME.test(segment.split('.')[0].trimEnd()))) {
+    if (segments.some((segment) => pathComponentIssue(segment))) {
       throw error('unsafePath');
     }
 
@@ -1037,7 +1050,7 @@ summary::marker { color: var(--green); }
     return { entries: records.map((record) => record.entry), archiveSize: file.size };
   }
 
-  const api = Object.freeze({ readZip, registerPath, LIMITS });
+  const api = Object.freeze({ readZip, registerPath, pathComponentIssue, LIMITS });
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else {
@@ -1048,6 +1061,9 @@ summary::marker { color: var(--green); }
   <script>
 (function (root) {
   "use strict";
+
+  const { LIMITS, pathComponentIssue } = typeof module === "object" && module.exports
+    ? require("./zip.js") : root.SubmitZip;
 
   function freezeRule(rule) {
     for (const value of Object.values(rule)) {
@@ -1117,8 +1133,9 @@ summary::marker { color: var(--green); }
   const maxPatterns = 64;
   const maxPatternLength = 256;
   const maxEntries = 1000;
-  const maxDepth = 64;
-  const invalidPathCharacter = /[\\:<>|"\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  const maxDepth = LIMITS.maxPathDepth;
+  const maxPathBytes = LIMITS.maxNameBytes;
+  const pathEncoder = new TextEncoder();
   const wildcard = /[*?]/u;
 
   function translator(lang) {
@@ -1188,16 +1205,21 @@ summary::marker { color: var(--green); }
       throw new Error(t("requiredFiles 最多可填 " + maxRequiredFiles + " 个路径。请减少必需文件项。",
         "requiredFiles allows up to " + maxRequiredFiles + " paths. Remove some paths."));
     }
+    const field = "requiredFiles";
+    const invalidPath = t("请在 " + field + " 中填写有效的相对文件路径。请用 / 分隔，最多 " +
+      maxDepth + " 层、" + maxPathBytes + " 字节。",
+      "Use portable relative file paths separated by / in " + field + ", with at most " +
+      maxDepth + " components and " + maxPathBytes + " bytes.");
     const names = new Set();
     for (const name of requiredFiles) {
-      if (typeof name !== "string" || /[\\\u0000-\u001f\u007f]/u.test(name) ||
-          /^[a-z]:/i.test(name) ||
-          name.split("/").some((part) => part === "" || part === "." || part === "..")) {
-        throw new Error(t("请在 requiredFiles 中填写用 / 分隔的相对文件路径。",
-          "Use relative file paths separated by / in requiredFiles."));
+      if (typeof name !== "string" || name.length > maxPathBytes || pathEncoder.encode(name).length > maxPathBytes) {
+        throw rulePathError(field, invalidPath);
       }
-      if (topLevel === "root" && name.includes("/")) {
-        throw new Error(t("topLevel 为 root 时，请在 requiredFiles 中填写不带目录的文件名。",
+      const parts = name.split("/");
+      if (parts.length > maxDepth) throw rulePathError(field, invalidPath);
+      requirePortableRuleComponents(parts, field, invalidPath, t);
+      if (topLevel === "root" && parts.length > 1) {
+        throw rulePathError(field, t("topLevel 为 root 时，请在 requiredFiles 中填写不带目录的文件名。",
           "Use filenames without directories in requiredFiles when topLevel is root."));
       }
       if (names.has(name)) {
@@ -1216,14 +1238,22 @@ summary::marker { color: var(--green); }
         throw new Error(t(field + " 须为最多含 " + maxPatterns + " 项的数组。无规则可填 []。",
           field + " must be an array of up to " + maxPatterns + " patterns. Use [] for an empty list."));
       }
+      const invalidPath = t(field + " 须填写最长 " + maxPatternLength + " 字符的安全相对路径或通配路径。" +
+        "请用 / 分隔，root 不允许目录，** 须独占一层。",
+        field + " requires safe relative paths or globs up to " + maxPatternLength + " characters. " +
+        "Use / as the separator, omit directories in root mode, and put ** in its own component.");
       const seen = new Set();
       for (const pattern of values) {
-        if (!validPattern(pattern, raw.topLevel)) {
-          throw new Error(t(field + " 须填写最长 " + maxPatternLength + " 字符的安全相对路径或通配路径。" +
-            "请用 / 分隔，root 不允许目录，** 须独占一层。",
-          field + " requires safe relative paths or globs up to " + maxPatternLength + " characters. " +
-            "Use / as the separator, omit directories in root mode, and put ** in its own component."));
+        if (typeof pattern !== "string" || pattern.length > maxPatternLength * 2 ||
+            Array.from(pattern).length > maxPatternLength) {
+          throw rulePathError(field, invalidPath);
         }
+        const parts = pattern.split("/");
+        if (parts.length > maxDepth || (raw.topLevel === "root" && parts.length !== 1) ||
+            parts.some((part) => part.includes("**") && part !== "**")) {
+          throw rulePathError(field, invalidPath);
+        }
+        requirePortableRuleComponents(parts, field, invalidPath, t, { allowWildcards: true });
         if (seen.has(pattern)) {
           throw new Error(t("请删除 " + field + " 中重复的 “" + pattern + "”。",
             "Remove the duplicate “" + pattern + "” in " + field + "."));
@@ -1240,15 +1270,19 @@ summary::marker { color: var(--green); }
     return raw.requiredPatterns.filter((pattern) => !wildcard.test(pattern));
   }
 
-  function validPattern(pattern, policy) {
-    if (typeof pattern !== "string" || pattern.length > maxPatternLength * 2 ||
-        Array.from(pattern).length > maxPatternLength || invalidPathCharacter.test(pattern)) {
-      return false;
+  function rulePathError(field, message) {
+    return Object.assign(new Error(message), { field });
+  }
+
+  function requirePortableRuleComponents(parts, field, invalidPath, t, options) {
+    for (const part of parts) {
+      const issue = pathComponentIssue(part, options);
+      if (issue === "reservedName") {
+        throw rulePathError(field, t("“" + part + "” 使用了 Windows 保留名称。请在 " + field + " 中更改这个文件或目录名。",
+          "“" + part + "” uses a Windows reserved name. Choose a different file or folder name in " + field + "."));
+      }
+      if (issue) throw rulePathError(field, invalidPath);
     }
-    const parts = pattern.split("/");
-    return parts.length <= maxDepth && (policy !== "root" || parts.length === 1) &&
-      parts.every((part) => part && !part.endsWith(".") && !part.endsWith(" ") &&
-        (!part.includes("**") || part === "**"));
   }
 
   function validateExtensions(extensions, t) {
@@ -1322,9 +1356,7 @@ summary::marker { color: var(--green); }
     ["optionalPatterns", "optional-pattern"],
     ["forbiddenPatterns", "forbidden-pattern"]
   ];
-  const maxPathBytes = 1024;
   const maxGlobSteps = 2000000;
-  const windowsDevice = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]|conin\$|conout\$)$/iu;
   const statusOrder = { fail: 0, unchecked: 1, pass: 2 };
 
   class GlobWorkLimit extends Error {}
@@ -1434,13 +1466,12 @@ summary::marker { color: var(--green); }
     const paths = [];
     const issues = [];
     const root = new Map();
-    const encoder = new TextEncoder();
     const fix = t("请修正源文件或目录名称，再重新选择提交。",
       "Correct the name in the source files or folders and select the submission again.");
     for (const entry of entries) {
       const name = entry?.name;
       const directory = entry?.directory;
-      const parts = pathComponents(entry, encoder);
+      const parts = pathComponents(entry);
       if (!parts) {
         const example = typeof name === "string"
           ? " “" + name.slice(0, 120).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, "�")
@@ -1473,17 +1504,15 @@ summary::marker { color: var(--green); }
     return { paths, issues };
   }
 
-  function pathComponents(entry, encoder) {
+  function pathComponents(entry) {
     const name = entry?.name;
     if (typeof name !== "string" || typeof entry.directory !== "boolean" || name.length > maxPathBytes ||
-        invalidPathCharacter.test(name) || wildcard.test(name) || encoder.encode(name).length > maxPathBytes) {
+        pathEncoder.encode(name).length > maxPathBytes) {
       return null;
     }
     const path = entry.directory && name.endsWith("/") ? name.slice(0, -1) : name;
     const parts = path.split("/");
-    return parts.length <= maxDepth && parts.every((part) =>
-      part && !part.endsWith(".") && !part.endsWith(" ") && !windowsDevice.test(part.split(".")[0].trimEnd()))
-      ? parts : null;
+    return parts.length <= maxDepth && parts.every((part) => !pathComponentIssue(part)) ? parts : null;
   }
 
   function registerPath(root, { parts, directory }) {
@@ -1918,7 +1947,7 @@ summary::marker { color: var(--green); }
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.0.1';
   const SCHEMA_VERSION = 1;
   const COPY = {
     'zh-CN': {
@@ -2144,7 +2173,7 @@ summary::marker { color: var(--green); }
       privacyBody: '仅检查文件列表和元数据。ZIP 成员大小采用档案声明值。文件内容、实际解压大小和 CRC 均未验证。',
       workspace: '选择检查文件',
       rulesHeading: '检查规则',
-      rulesHelp: '拖入 JSON 规则，或通过下方的规则编辑器创建。',
+      rulesHelp: '选择或拖入 JSON 规则文件。要从预设开始，请打开「创建规则」，再选择「应用预设」。',
       rulesNone: '尚未选择 JSON',
       rulesChoose: '选择规则文件',
       rulesReplace: '更换规则文件',
@@ -2261,7 +2290,7 @@ summary::marker { color: var(--green); }
       privacyBody: 'Checks use file listings and metadata. ZIP member sizes come from archive claims. Contents, actual decompressed sizes and CRC are unverified.',
       workspace: 'Choose files to check',
       rulesHeading: 'Rules',
-      rulesHelp: 'Drop a rules JSON file here, or create one in the editor below.',
+      rulesHelp: 'Choose or drop a rules JSON file. To start with a preset, open Create rules and select Apply preset.',
       rulesNone: 'No JSON selected',
       rulesChoose: 'Choose rules file',
       rulesReplace: 'Replace rules file',
@@ -2539,6 +2568,12 @@ summary::marker { color: var(--green); }
     element('editor-version').textContent = t(version === 1 ? 'version1' : version === 2 ? 'version2' : 'newDraft');
     element('rules-form').hidden = version === 1;
     const feedback = element('draft-feedback');
+    const invalidInput = document.querySelector('#rules-editor [aria-invalid="true"]');
+    if (invalidInput) {
+      element('revert-draft').before(feedback);
+      invalidInput.removeAttribute('aria-invalid');
+      invalidInput.removeAttribute('aria-errormessage');
+    }
     feedback.dataset.error = 'false';
     feedback.textContent = draftSource ? t('draftPending') : appliedMessage ? t('applied') : '';
   }
@@ -2618,11 +2653,20 @@ summary::marker { color: var(--green); }
     displayRows([{status: 'unchecked', title: t('checkTitle'), detail: t('checkUnavailable'), fix: t(fix)}]);
   }
 
-  function showInvalidDraft(reason) {
+  function showInvalidDraft(error, moveFocus = false) {
+    const reason = messageFor(error);
     const editorNotice = element('draft-feedback');
     editorNotice.dataset.error = 'true';
     editorNotice.textContent = reason;
     showState('error', 'error', reason);
+    const inputId = draftSource === 'json' ? 'rules-json' : fields[error.field]?.[0];
+    const input = inputId && element(inputId);
+    if (input) {
+      (input.closest('label') || input).after(editorNotice);
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-errormessage', editorNotice.id);
+    }
+    if (moveFocus) (input || editorNotice).focus();
   }
 
   function expectedUnchecked(row, source) {
@@ -2662,7 +2706,7 @@ summary::marker { color: var(--green); }
         try {
           draftRules(draftSource);
         } catch (error) {
-          showInvalidDraft(messageFor(error));
+          showInvalidDraft(error);
           return;
         }
       }
@@ -2755,7 +2799,7 @@ summary::marker { color: var(--green); }
       draftInvalid = true;
       beginChange();
       refreshSelections();
-      showInvalidDraft(messageFor(error));
+      showInvalidDraft(error, true);
     }
   }
 

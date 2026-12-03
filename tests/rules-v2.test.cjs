@@ -64,6 +64,26 @@ test("v2 glob syntax is bounded and restricted to safe relative paths", () => {
   assert.deepEqual(validateRules({ ...base, topLevel: "any", requiredPatterns: [glob] }).requiredPatterns, [glob]);
 });
 
+test("v2 pattern fields reject paths with a fixed Windows reserved name", () => {
+  for (const field of ["requiredPatterns", "optionalPatterns", "forbiddenPatterns"]) {
+    for (const [pattern, component] of [
+      ["cOn.pdf", "cOn.pdf"],
+      ["forms/LPT1.txt/report.pdf", "LPT1.txt"],
+      ["COM¹.*", "COM¹.*"]
+    ]) {
+      assert.throws(
+        () => validateRules({ ...base, topLevel: "any", [field]: [pattern] }, "en"),
+        error => error.field === field && error.message.includes(field) &&
+          error.message.includes(component) && /Windows reserved name/.test(error.message),
+        pattern
+      );
+    }
+  }
+  const requiredPatterns = ["CONference.pdf", "LPT10.pdf", "COM0.pdf", "forms/CON?.pdf", "**/NUL-*.txt"];
+  const rules = validateRules({ ...base, topLevel: "any", requiredPatterns });
+  assert.deepEqual(rules.requiredPatterns, requiredPatterns);
+});
+
 test("contradictory exact required paths and duplicate mixed-case suffixes are rejected", () => {
   assert.throws(() => validateRules({ ...base, allowedExtensions: [".pdf", ".PDF"] }, "en"), /allowedExtensions/);
   assert.throws(() => validateRules({ ...base, requiredPatterns: ["report.exe"] }, "en"), /requiredPatterns.*report\.exe.*allowedExtensions/);

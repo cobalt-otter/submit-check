@@ -164,6 +164,12 @@
     element('editor-version').textContent = t(version === 1 ? 'version1' : version === 2 ? 'version2' : 'newDraft');
     element('rules-form').hidden = version === 1;
     const feedback = element('draft-feedback');
+    const invalidInput = document.querySelector('#rules-editor [aria-invalid="true"]');
+    if (invalidInput) {
+      element('revert-draft').before(feedback);
+      invalidInput.removeAttribute('aria-invalid');
+      invalidInput.removeAttribute('aria-errormessage');
+    }
     feedback.dataset.error = 'false';
     feedback.textContent = draftSource ? t('draftPending') : appliedMessage ? t('applied') : '';
   }
@@ -243,11 +249,20 @@
     displayRows([{status: 'unchecked', title: t('checkTitle'), detail: t('checkUnavailable'), fix: t(fix)}]);
   }
 
-  function showInvalidDraft(reason) {
+  function showInvalidDraft(error, moveFocus = false) {
+    const reason = messageFor(error);
     const editorNotice = element('draft-feedback');
     editorNotice.dataset.error = 'true';
     editorNotice.textContent = reason;
     showState('error', 'error', reason);
+    const inputId = draftSource === 'json' ? 'rules-json' : fields[error.field]?.[0];
+    const input = inputId && element(inputId);
+    if (input) {
+      (input.closest('label') || input).after(editorNotice);
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-errormessage', editorNotice.id);
+    }
+    if (moveFocus) (input || editorNotice).focus();
   }
 
   function expectedUnchecked(row, source) {
@@ -287,7 +302,7 @@
         try {
           draftRules(draftSource);
         } catch (error) {
-          showInvalidDraft(messageFor(error));
+          showInvalidDraft(error);
           return;
         }
       }
@@ -380,7 +395,7 @@
       draftInvalid = true;
       beginChange();
       refreshSelections();
-      showInvalidDraft(messageFor(error));
+      showInvalidDraft(error, true);
     }
   }
 

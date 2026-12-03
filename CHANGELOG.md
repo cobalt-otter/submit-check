@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Rule drafts and imported rules now flag Windows reserved names before a submission is selected. The form returns keyboard focus to the affected field so the name can be corrected.
+- The Rules card explains how to start a check with a built-in preset in either interface language.
+
 ## 1.0.0
 
 - Added versioned rule definitions, reproducible presets, a form editor and an advanced JSON editor. Existing v0.1 rule files remain usable.

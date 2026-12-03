@@ -97,7 +97,7 @@ class BuildTests(unittest.TestCase):
         build = self.builder()["build_release"]
         result = build(ROOT)
         self.assertEqual(result, build(ROOT))
-        with zipfile.ZipFile(io.BytesIO(result["SubmitCheck-v1.0.0.zip"])) as archive:
+        with zipfile.ZipFile(io.BytesIO(result["SubmitCheck-v1.0.1.zip"])) as archive:
             self.assertEqual(archive.namelist(), [
                 "SubmitCheck.html", "START-HERE.txt", "LICENSE", "sample-rules.json",
                 "demo-pass.zip", "demo-missing-declaration.zip",
@@ -107,7 +107,7 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(archive.read("demo-pass.zip"), (ROOT / "examples" / "normal.zip").read_bytes())
             self.assertEqual(archive.read("demo-missing-declaration.zip"),
                              (ROOT / "examples" / "missing-declaration.zip").read_bytes())
-            self.assertIn(b"1.0.0", archive.read("START-HERE.txt"))
+            self.assertIn(b"1.0.1", archive.read("START-HERE.txt"))
             self.assertIn("使用".encode("utf-8"), archive.read("START-HERE.txt"))
             for member in archive.infolist():
                 self.assertEqual(member.compress_type, zipfile.ZIP_STORED)

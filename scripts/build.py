@@ -14,7 +14,7 @@ import tempfile
 import zipfile
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 PAGE_NAME = "SubmitCheck.html"
 ZIP_NAME = f"SubmitCheck-v{VERSION}.zip"
 ROOT = Path(__file__).resolve().parent.parent

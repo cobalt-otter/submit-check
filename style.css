@@ -311,7 +311,9 @@ summary::marker { color: var(--green); }
   font-size: .88rem;
 }
 .editor-feedback p:not(:empty) { margin-top: 8px; overflow-wrap: anywhere; }
-.editor-feedback [data-error=true] { color: #743512; }
+#draft-feedback[data-error=true] { color: #743512; font-size: .88rem; overflow-wrap: anywhere; }
+.form-grid > #draft-feedback { grid-column: 1 / -1; }
+#rules-editor [aria-invalid=true] { border-color: #a8492c; }
 .app-footer { padding: 20px 0 28px; color: var(--muted); font-size: .82rem; }
 @media (max-width: 740px) {
   .wrap { width: min(100% - 32px, 1080px); }

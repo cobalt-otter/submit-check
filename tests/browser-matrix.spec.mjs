@@ -224,7 +224,7 @@ test('editable presets, form and JSON round-trip into a metadata-only receipt', 
   const report = await jsonReceipt(page);
   expect(report.data).toMatchObject({
     schemaVersion: 1,
-    appVersion: '1.0.0',
+    appVersion: '1.0.1',
     scope: 'metadata-only',
     language: 'en',
     state: 'pass',
@@ -273,6 +273,70 @@ test('editable presets, form and JSON round-trip into a metadata-only receipt', 
   });
   await state(page, 'fail');
   expect((await jsonReceipt(page)).data.rules).toMatchObject({ version: 2, maxFiles: 2 });
+});
+
+for (const entry of ['index.html', 'dist/SubmitCheck.html']) {
+  test(entry + ' keeps a reserved name out of applied rules and supports keyboard correction', async ({ page }) => {
+    await page.goto(pathToFileURL(join(project, entry)).href);
+    const language = page.locator('#language');
+    await language.selectOption('en');
+    await page.locator('#editor-link').press('Enter');
+    await expect(page.locator('#rules-editor > summary')).toBeFocused();
+    await page.locator('#apply-preset').press('Enter');
+
+    const required = page.locator('#required-patterns');
+    const feedback = page.locator('#draft-feedback');
+    await required.fill('CON.pdf');
+    await page.locator('#apply-form').press('Enter');
+    await state(page, 'error');
+    await expect(required).toBeFocused();
+    await expect(required).toHaveAttribute('aria-invalid', 'true');
+    await expect(required).toHaveAttribute('aria-errormessage', 'draft-feedback');
+    await expect(page.locator('.form-grid-lists > #draft-feedback')).toBeVisible();
+    await expect(feedback).toContainText('CON.pdf');
+    await expect(feedback).toContainText(/reserved/i);
+    await expect(page.locator('#export-rules')).toBeDisabled();
+    await expect(receipt(page)).toBeDisabled();
+
+    await language.focus();
+    await language.selectOption('zh-CN');
+    await expect(feedback).toContainText('保留');
+    await expect(language).toBeFocused();
+    await required.fill('CON1.pdf');
+    await page.locator('#apply-form').press('Enter');
+    await expect(required).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('.editor-feedback > #draft-feedback')).toBeAttached();
+    await expect(page.locator('#export-rules')).toBeEnabled();
+    await page.locator('#zip-file').setInputFiles({
+      name: 'coursework.zip', mimeType: 'application/zip', buffer: storedZip(['CON1.pdf']),
+    });
+    await state(page, 'pass');
+    expect((await jsonReceipt(page)).data.rules.requiredPatterns).toEqual(['CON1.pdf']);
+  });
+}
+
+test('checks legacy required filenames on import and in the advanced JSON editor', async ({ page }) => {
+  await openSource(page);
+  await page.locator('#language').selectOption('en');
+  const rules = { ...JSON.parse(await readFile(legacyRules, 'utf8')), requiredFiles: ['CON.pdf'] };
+  await page.locator('#rules-file').setInputFiles({
+    name: 'coursework.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(rules)),
+  });
+  await state(page, 'error');
+  await expect(page.locator('#status-detail')).toContainText('CON.pdf');
+  await expect(page.locator('#export-rules')).toBeDisabled();
+
+  await page.locator('#editor-link').press('Enter');
+  await page.locator('#advanced-editor > summary').press('Enter');
+  const json = page.locator('#rules-json');
+  await json.fill(JSON.stringify(rules));
+  await page.locator('#apply-json').press('Enter');
+  await state(page, 'error');
+  await expect(json).toBeFocused();
+  await expect(page.locator('.advanced-body > #draft-feedback')).toContainText(/reserved/i);
+  await json.fill(JSON.stringify({ ...rules, requiredFiles: ['CON1.pdf'] }));
+  await page.locator('#apply-json').press('Enter');
+  await expect(page.locator('#export-rules')).toBeEnabled();
 });
 
 test('preserves pending form and JSON drafts when the other editor is open', async ({ page }) => {

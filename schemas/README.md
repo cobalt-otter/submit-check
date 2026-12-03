@@ -1,8 +1,8 @@
 # SubmitCheck rule schemas
 
-Use [rules-v1.schema.json](rules-v1.schema.json) for legacy rules and [rules-v2.schema.json](rules-v2.schema.json) for pattern rules. Both use JSON Schema Draft 2020-12. The v2 schema uses ECMAScript Unicode property escapes to check path characters.
+Use [rules-v1.schema.json](rules-v1.schema.json) for legacy rules and [rules-v2.schema.json](rules-v2.schema.json) for pattern rules. Both use JSON Schema Draft 2020-12. Both schemas use ECMAScript Unicode property escapes to check path characters.
 
-SubmitCheck also checks that allowed suffixes are unique after lowercasing and that literal required filenames use allowed suffixes. V2 rejects identical patterns in the required and forbidden lists. Validate rules in the application to check these constraints.
+SubmitCheck also checks that allowed suffixes are unique after lowercasing and that literal required filenames use allowed suffixes. V2 rejects identical patterns in the required and forbidden lists. The runtime also checks that path components are portable across supported systems, including Windows reserved device names. Validate rules in the application to check these constraints.
 
 ## V2 pattern syntax
 

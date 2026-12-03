@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "The SubmitCheck runtime additionally checks case-insensitive suffix uniqueness and compatibility of exact required filenames with the allowed suffixes.",
+  "$comment": "The SubmitCheck runtime additionally checks portable path components (including Windows reserved names and the UTF-8 byte limit), case-insensitive suffix uniqueness and compatibility of exact required filenames with the allowed suffixes.",
   "title": "SubmitCheck rules v1",
   "type": "object",
   "additionalProperties": false,
@@ -25,7 +25,8 @@
       "items": {
         "type": "string",
         "minLength": 1,
-        "pattern": "^(?![A-Za-z]:)(?![\\s\\S]*[\\\\\\u0000-\\u001f\\u007f])(?!(?:[^/]+/)*\\.{1,2}(?:/|$))[^/]+(?:/[^/]+)*$"
+        "maxLength": 1024,
+        "pattern": "^(?![\\s\\S]*[\\\\:<>|?*\"\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}])[^/]*[^/. ](?:/[^/]*[^/. ]){0,63}$"
       }
     },
     "allowedExtensions": {
