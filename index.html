@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#193938">
+  <link rel="icon" href="data:,">
+  <title>SubmitCheck · 提交包自检</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="zip.js" defer></script>
+  <script src="rules.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">跳到文件选择</a>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <span class="brand" lang="en"><span class="mark" aria-hidden="true">✓</span>SubmitCheck</span>
+      <span class="version">v0.1</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>提交包自检</h1>
+        <p>选择规则和提交包，即可核对文件名、格式、大小与目录层级。</p>
+      </div>
+      <a id="template-download" class="download" href="rules-template.json" download="rules-template.json"><span aria-hidden="true">↓</span> 下载规则模板 <small>JSON</small></a>
+    </div>
+    <section class="workspace" id="workspace" aria-label="选择检查文件" tabindex="-1">
+      <div class="file-card" id="rules-drop">
+        <div class="card-top">
+          <span class="file-icon" aria-hidden="true">{ }</span>
+          <h2>检查规则</h2>
+        </div>
+        <p id="rules-help">拖入教师或队长提供的 JSON 规则。</p>
+        <label class="pick" for="rules-file">
+          <span id="rules-action">选择规则文件</span><span class="chevron" aria-hidden="true">→</span>
+          <input id="rules-file" type="file" accept=".json,application/json" aria-describedby="rules-help rules-name">
+        </label>
+        <span class="filename" id="rules-name">尚未选择 JSON</span>
+      </div>
+      <div class="file-card archive-card" id="zip-drop">
+        <div class="card-top">
+          <span class="file-icon zip-icon" aria-hidden="true"><i></i></span>
+          <h2>提交压缩包</h2>
+        </div>
+        <p id="zip-help">拖入准备提交的 ZIP 压缩包。</p>
+        <label class="pick" for="zip-file">
+          <span id="zip-action">选择 ZIP 文件</span><span class="chevron" aria-hidden="true">→</span>
+          <input id="zip-file" type="file" accept=".zip,application/zip" aria-describedby="zip-help zip-name">
+        </label>
+        <span class="filename" id="zip-name">尚未选择 ZIP</span>
+      </div>
+    </section>
+    <section class="report" aria-labelledby="report-heading">
+      <div class="section-head">
+        <h2 id="report-heading">检查结果</h2>
+        <button id="clear" type="button" disabled>清空选择</button>
+      </div>
+      <div id="summary" data-state="waiting" role="status" aria-live="polite" aria-atomic="true">
+        <span class="status-mark" aria-hidden="true" id="status-mark">…</span>
+        <div><h3 id="status-title">等待文件</h3><p id="status-detail">规则和 ZIP 就绪后会自动开始检查。</p></div>
+      </div>
+      <ul id="results" aria-label="逐项检查结果"></ul>
+    </section>
+    <div class="footnote"><span aria-hidden="true">ⓘ</span><p>文件仅在本机处理。大小检查依据 ZIP 文件字节数与成员声明值。文件正文、实际解压大小及 CRC 校验值均未验证。</p></div>
+    <noscript><p role="alert">请在浏览器中启用 JavaScript，以便在本机检查文件。</p></noscript>
+  </main>
+</body>
+</html>
