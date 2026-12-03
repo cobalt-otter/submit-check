@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "requiredPatterns": [
+    "portfolio.pdf"
+  ],
+  "optionalPatterns": [
+    "README.txt",
+    "projects/**/*.pdf",
+    "projects/**/*.png",
+    "projects/**/*.jpg"
+  ],
+  "forbiddenPatterns": [
+    "**/.DS_Store",
+    "**/Thumbs.db",
+    "**/draft-*"
+  ],
+  "allowedExtensions": [
+    ".pdf",
+    ".txt",
+    ".png",
+    ".jpg",
+    ".jpeg"
+  ],
+  "maxFileBytes": 16777216,
+  "maxZipBytes": 50331648,
+  "maxTotalBytes": 67108864,
+  "maxFiles": 80,
+  "maxDepth": 6,
+  "topLevel": "any"
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The SubmitCheck runtime additionally checks case-insensitive suffix uniqueness and compatibility of exact required filenames with the allowed suffixes.",
+  "title": "SubmitCheck rules v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "requiredFiles",
+    "allowedExtensions",
+    "maxFileBytes",
+    "maxZipBytes",
+    "topLevel"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "requiredFiles": {
+      "description": "Exact case-sensitive relative file paths.",
+      "type": "array",
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(?![A-Za-z]:)(?![\\s\\S]*[\\\\\\u0000-\\u001f\\u007f])(?!(?:[^/]+/)*\\.{1,2}(?:/|$))[^/]+(?:/[^/]+)*$"
+      }
+    },
+    "allowedExtensions": {
+      "description": "Allowed final filename suffixes. The app ignores case when comparing suffixes.",
+      "minItems": 1,
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 32,
+        "pattern": "^\\.[^./\\\\\\s\\u0000-\\u001f\\u007f]+$"
+      }
+    },
+    "maxFileBytes": {
+      "description": "Maximum reported size per file, in bytes.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "maxZipBytes": {
+      "description": "Maximum actual size of the ZIP file, in bytes.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "topLevel": {
+      "enum": [
+        "root",
+        "single-folder",
+        "any"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "topLevel": {
+            "const": "root"
+          }
+        },
+        "required": [
+          "topLevel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "requiredFiles": {
+            "items": {
+              "pattern": "^[^/]+$"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

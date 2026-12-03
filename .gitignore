@@ -1,2 +1,10 @@
 .DS_Store
 tests/browser.tmp-*/
+node_modules/
+.playwright-browsers/
+.npm-cache/
+test-results/
+playwright-report/
+__pycache__/
+*.pyc
+/.worktrees/

@@ -1,0 +1,19 @@
+{
+  "name": "submit-check",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Test tools for the offline SubmitCheck web app",
+  "engines": {
+    "node": ">=26.14.0 <27"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.cjs\"",
+    "test:edge": "node tests/browser.mjs",
+    "test:browser": "node tests/matrix-cli.mjs test --config=tests/matrix.config.mjs",
+    "browser:install": "node tests/matrix-cli.mjs install"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

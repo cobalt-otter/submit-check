@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "requiredPatterns": [
+    "submission.pdf",
+    "declaration.pdf"
+  ],
+  "optionalPatterns": [
+    "supporting/**/*.pdf",
+    "supporting/**/*.txt"
+  ],
+  "forbiddenPatterns": [
+    "**/.DS_Store",
+    "**/Thumbs.db",
+    "**/draft-*"
+  ],
+  "allowedExtensions": [
+    ".pdf",
+    ".txt"
+  ],
+  "maxFileBytes": 16777216,
+  "maxZipBytes": 33554432,
+  "maxTotalBytes": 50331648,
+  "maxFiles": 40,
+  "maxDepth": 4,
+  "topLevel": "single-folder"
+}

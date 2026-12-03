@@ -4,69 +4,211 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#193938">
+  <meta name="theme-color" content="#f5f3ec">
   <link rel="icon" href="data:,">
   <title>SubmitCheck · 提交包自检</title>
   <link rel="stylesheet" href="style.css">
   <script src="zip.js" defer></script>
   <script src="rules.js" defer></script>
+  <script src="files.js" defer></script>
+  <script src="receipt.js" defer></script>
+  <script src="ui-strings.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#workspace">跳到文件选择</a>
+  <a class="skip" href="#workspace" data-copy="skip">跳到文件选择</a>
   <header class="masthead">
     <div class="wrap mast-inner">
-      <span class="brand" lang="en"><span class="mark" aria-hidden="true">✓</span>SubmitCheck</span>
-      <span class="version">v0.1</span>
+      <span class="brand" lang="en"><span class="brand-mark" aria-hidden="true">✓</span>SubmitCheck</span>
+      <div class="mast-actions">
+        <a id="editor-link" href="#rules-editor" data-copy="editorLink">创建规则</a>
+        <label class="language">
+          <span class="sr-only" data-copy="language">页面语言</span>
+          <select id="language">
+            <option value="zh-CN" lang="zh-CN">简体中文</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </label>
+      </div>
     </div>
   </header>
   <main class="wrap">
     <div class="intro">
       <div>
-        <h1>提交包自检</h1>
-        <p>选择规则和提交包，即可核对文件名、格式、大小与目录层级。</p>
+        <h1 data-copy="heading">提交前，先自检</h1>
+        <p class="lead" data-copy="intro">载入教师或队长提供的规则，再选择提交包。SubmitCheck 会逐项核对文件名、扩展名、大小和目录结构。</p>
+        <a id="template-download" class="intro-link" href="rules-template.json" download="rules-template.json" data-copy="legacyTemplate">下载 v1 JSON 模板</a>
       </div>
-      <a id="template-download" class="download" href="rules-template.json" download="rules-template.json"><span aria-hidden="true">↓</span> 下载规则模板 <small>JSON</small></a>
+      <aside class="privacy" aria-labelledby="privacy-title">
+        <span class="privacy-icon" aria-hidden="true"></span>
+        <div>
+          <h2 id="privacy-title" data-copy="privacyTitle">文件只在本机处理</h2>
+          <p id="metadata-scope" data-copy="privacyBody">仅检查文件列表和元数据。ZIP 成员大小采用档案声明值。文件内容、实际解压大小和 CRC 均未验证。</p>
+        </div>
+      </aside>
     </div>
-    <section class="workspace" id="workspace" aria-label="选择检查文件" tabindex="-1">
+    <section class="workspace" id="workspace" aria-label="选择检查文件" data-aria="workspace" tabindex="-1">
       <div class="file-card" id="rules-drop">
         <div class="card-top">
           <span class="file-icon" aria-hidden="true">{ }</span>
-          <h2>检查规则</h2>
+          <h2 data-copy="rulesHeading">检查规则</h2>
         </div>
-        <p id="rules-help">拖入教师或队长提供的 JSON 规则。</p>
+        <p id="rules-help" data-copy="rulesHelp">拖入 JSON 规则，或通过下方的规则编辑器创建。</p>
         <label class="pick" for="rules-file">
           <span id="rules-action">选择规则文件</span><span class="chevron" aria-hidden="true">→</span>
           <input id="rules-file" type="file" accept=".json,application/json" aria-describedby="rules-help rules-name">
         </label>
-        <span class="filename" id="rules-name">尚未选择 JSON</span>
+        <span class="filename" id="rules-name" dir="auto">尚未选择 JSON</span>
       </div>
       <div class="file-card archive-card" id="zip-drop">
         <div class="card-top">
           <span class="file-icon zip-icon" aria-hidden="true"><i></i></span>
-          <h2>提交压缩包</h2>
+          <h2 data-copy="zipHeading">提交文件</h2>
         </div>
-        <p id="zip-help">拖入准备提交的 ZIP 压缩包。</p>
-        <label class="pick" for="zip-file">
-          <span id="zip-action">选择 ZIP 文件</span><span class="chevron" aria-hidden="true">→</span>
-          <input id="zip-file" type="file" accept=".zip,application/zip" aria-describedby="zip-help zip-name">
-        </label>
-        <span class="filename" id="zip-name">尚未选择 ZIP</span>
+        <p id="zip-help" data-copy="zipHelp">拖入准备提交的 ZIP，或选取本地文件。</p>
+        <div class="upload-actions">
+          <label class="pick primary-pick" for="zip-file">
+            <span id="zip-action">选择 ZIP 文件</span><span class="chevron" aria-hidden="true">→</span>
+            <input id="zip-file" type="file" accept=".zip,application/zip" aria-describedby="zip-help zip-name">
+          </label>
+          <label class="pick" id="directory-picker" for="directory-file" hidden>
+            <span data-copy="chooseFolder">检查文件夹</span>
+            <input id="directory-file" type="file" webkitdirectory multiple aria-describedby="directory-fallback zip-name">
+          </label>
+        </div>
+        <span class="filename" id="zip-name" dir="auto">尚未选择 ZIP 或文件夹</span>
+        <p id="directory-fallback" class="picker-hint"></p>
       </div>
     </section>
     <section class="report" aria-labelledby="report-heading">
       <div class="section-head">
-        <h2 id="report-heading">检查结果</h2>
-        <button id="clear" type="button" disabled>清空选择</button>
+        <h2 id="report-heading" data-copy="reportHeading">检查结果</h2>
+        <button class="quiet" id="clear" type="button" data-copy="clear" disabled>清空选择</button>
       </div>
-      <div id="summary" data-state="waiting" role="status" aria-live="polite" aria-atomic="true">
+      <div id="summary" data-state="waiting" tabindex="-1" role="status" aria-live="polite" aria-atomic="true" aria-describedby="metadata-scope">
         <span class="status-mark" aria-hidden="true" id="status-mark">…</span>
-        <div><h3 id="status-title">等待文件</h3><p id="status-detail">规则和 ZIP 就绪后会自动开始检查。</p></div>
+        <div>
+          <h3 id="status-title">等待文件</h3>
+          <p id="status-detail">规则和提交文件就绪后会自动开始检查。</p>
+        </div>
       </div>
-      <ul id="results" aria-label="逐项检查结果"></ul>
+      <div id="scan-controls" class="scan-controls" hidden>
+        <div class="meter">
+          <div class="meter-label"><label for="scan-progress" data-copy="progress">读取进度</label><span id="scan-count" aria-hidden="true"></span></div>
+          <progress id="scan-progress"></progress>
+        </div>
+        <button class="button" id="cancel-check" type="button" data-copy="cancel">取消检查</button>
+      </div>
+      <button class="button retry-button" id="retry-check" type="button" data-copy="retry" hidden>重新检查</button>
+      <ul id="results" aria-label="逐项检查结果" data-aria="resultList"></ul>
+      <div class="more-results" id="more-results" hidden>
+        <p id="visible-count" role="status"></p>
+        <button class="button" id="show-more" type="button" data-copy="showMore">显示更多检查项</button>
+      </div>
+      <div id="receipt-actions" class="receipt-actions" hidden>
+        <div>
+          <h3 data-copy="receiptHeading">检查回执</h3>
+          <p id="receipt-note"></p>
+        </div>
+        <div class="button-row">
+          <button class="button" id="receipt-text" type="button" data-copy="receiptText" aria-describedby="receipt-note" disabled>下载文字回执</button>
+          <button class="button" id="receipt-json" type="button" data-copy="receiptJson" aria-describedby="receipt-note" disabled>下载 JSON 回执</button>
+        </div>
+      </div>
     </section>
-    <div class="footnote"><span aria-hidden="true">ⓘ</span><p>文件仅在本机处理。大小检查依据 ZIP 文件字节数与成员声明值。文件正文、实际解压大小及 CRC 校验值均未验证。</p></div>
-    <noscript><p role="alert">请在浏览器中启用 JavaScript，以便在本机检查文件。</p></noscript>
+    <details id="rules-editor" class="rules-editor">
+      <summary><h2 data-copy="editorHeading">规则编辑器</h2></summary>
+      <div class="editor-body">
+        <p class="editor-intro" data-copy="editorIntro">从预设开始，按提交要求调整后应用。导出 JSON 即可分发给提交者。</p>
+        <div class="editor-toolbar">
+          <label class="preset-field">
+            <span data-copy="presetLabel">规则预设</span>
+            <select id="rules-preset">
+              <option value="coursework" data-copy="coursework">课程作业</option>
+              <option value="competition" data-copy="competition">竞赛提交</option>
+              <option value="portfolio" data-copy="portfolio">作品集</option>
+            </select>
+          </label>
+          <button id="apply-preset" class="button" type="button" data-copy="applyPreset">应用预设</button>
+          <button id="export-rules" class="button" type="button" data-copy="exportRules" disabled>导出已应用规则</button>
+        </div>
+        <p id="editor-version" class="editor-note"></p>
+        <form id="rules-form" novalidate aria-describedby="editor-version">
+          <p class="editor-lock" id="form-draft-note" data-copy="lockedForm" hidden>请先应用或舍弃 JSON 草稿，再编辑表单。</p>
+          <fieldset id="rules-form-fields">
+            <p class="field-help" id="pattern-help" data-copy="patternHelp">每行一个相对路径或模式。* 匹配同一层中的零个或多个字符，? 匹配一个字符。整段 ** 可跨目录层级。</p>
+            <div class="form-grid form-grid-lists">
+              <label>
+                <span data-copy="requiredPatterns">必需模式</span>
+                <textarea id="required-patterns" rows="3" maxlength="32832" spellcheck="false" autocapitalize="off" aria-describedby="pattern-help"></textarea>
+              </label>
+              <label>
+                <span data-copy="optionalPatterns">可选模式</span>
+                <textarea id="optional-patterns" rows="3" maxlength="32832" spellcheck="false" autocapitalize="off" aria-describedby="pattern-help"></textarea>
+              </label>
+              <label>
+                <span data-copy="forbiddenPatterns">禁止模式</span>
+                <textarea id="forbidden-patterns" rows="3" maxlength="32832" spellcheck="false" autocapitalize="off" aria-describedby="pattern-help"></textarea>
+              </label>
+              <label>
+                <span data-copy="allowedExtensions">允许的扩展名</span>
+                <textarea id="allowed-extensions" rows="3" maxlength="4288" spellcheck="false" autocapitalize="off" aria-describedby="suffix-help"></textarea>
+              </label>
+            </div>
+            <p class="field-help" id="suffix-help" data-copy="suffixHelp">每行一个扩展名，包含开头的点，例如 .pdf。扩展名匹配忽略大小写。</p>
+            <div class="form-grid form-grid-limits">
+              <label>
+                <span data-copy="maxFileBytes">单文件上限（字节）</span>
+                <input id="max-file-bytes" type="number" min="1" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span data-copy="maxZipBytes">整个 ZIP 上限（字节）</span>
+                <input id="max-zip-bytes" type="number" min="1" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span data-copy="maxTotalBytes">文件大小合计上限（字节）</span>
+                <input id="max-total-bytes" type="number" min="1" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span data-copy="maxFiles">文件数量上限</span>
+                <input id="max-files" type="number" min="1" max="1000" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span data-copy="maxDepth">路径深度上限</span>
+                <input id="max-depth" type="number" min="1" max="64" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span data-copy="topLevel">顶层目录</span>
+                <select id="top-level">
+                  <option value="root" data-copy="root">文件直接在根目录</option>
+                  <option value="single-folder" data-copy="singleFolder">一个顶层文件夹</option>
+                  <option value="any" data-copy="anyFolder">允许任意目录</option>
+                </select>
+              </label>
+            </div>
+            <button class="button accent-button" id="apply-form" type="submit" data-copy="applyForm">应用表单</button>
+          </fieldset>
+        </form>
+        <details class="advanced-editor" id="advanced-editor">
+          <summary data-copy="advanced">高级 JSON 编辑器</summary>
+          <div class="advanced-body">
+            <p class="field-help" id="json-help" data-copy="jsonHelp">支持 v1 和 v2。采用 UTF-8，规则文件上限为 64 KiB。</p>
+            <label for="rules-json" class="sr-only" data-copy="jsonLabel">规则 JSON</label>
+            <textarea id="rules-json" rows="12" maxlength="65536" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="json-help"></textarea>
+            <p class="editor-lock" id="json-draft-note" data-copy="lockedJson" hidden>请先应用或舍弃表单草稿，再编辑 JSON。</p>
+            <button class="button accent-button" id="apply-json" type="button" data-copy="applyJson">应用 JSON</button>
+          </div>
+        </details>
+        <div class="editor-feedback">
+          <p id="draft-feedback" role="status"></p>
+          <button class="quiet" id="revert-draft" type="button" data-copy="revertDraft" hidden>舍弃草稿</button>
+        </div>
+      </div>
+    </details>
+    <footer class="app-footer">
+      <span lang="en">SubmitCheck v1.0.0</span>
+    </footer>
+    <noscript><p role="alert">请启用 JavaScript 以在本机检查文件。 Enable JavaScript to check files on this device.</p></noscript>
   </main>
 </body>
 </html>

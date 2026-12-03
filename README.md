@@ -1,78 +1,89 @@
 # SubmitCheck
 
-提交前，在浏览器本地核对 ZIP 的文件清单和教师或队长给出的规则。页面可从磁盘直接打开，无需安装、账号或服务端。报告分别标示「通过」「失败」「未检查」，并给出修复方法。
+**提交前，在自己的浏览器里核对 ZIP 或文件夹。** 教师或队长可以编写规则，提交者可以按提示修正缺件、目录层级、命名和大小问题，并下载检查回执。所有检查均在本机完成。
 
-## 开始使用
+**Check a submission before handing it in.** Write or import a reusable rule, choose a ZIP or folder, and download a record of the checks and suggested fixes. The app processes files in your browser.
 
-1. 保留项目文件的相对位置，用桌面浏览器打开 [index.html](index.html)。macOS 可在项目目录运行 `open index.html`。
-2. 教师或队长点击「下载规则模板」，可用任意文本编辑器修改 JSON，然后把规则发给提交者。仓库也提供同一份 [rules-template.json](rules-template.json)。
-3. 提交者分别选择或拖入规则与 ZIP。两个文件都就绪时自动检查，也可以用 Tab 定位、Enter 打开选择器。
-4. 在「检查结果」逐项查看失败原因。修改原文件、重新打包，再选择新 ZIP。「清空选择」可开始下一次检查。
+## 下载与启动 / Download and open
 
-用模板分别试 [normal.zip](examples/normal.zip) 和 [missing-declaration.zip](examples/missing-declaration.zip)。前者通过已检查的规则，文件内容一项显示「未检查」。后者会指出缺少 `declaration.pdf`，并提示核对其完整路径和大小写。
+- **只需应用 / App only:** [SubmitCheck.html](dist/SubmitCheck.html). 在 GitHub 文件页面选择 **Download raw file**，下载到本机后用桌面浏览器打开。Download the raw file and open it in your browser. This single file contains the interface, styles, rules and reader.
+- **带样例 / With demos:** [SubmitCheck-v1.0.0.zip](dist/SubmitCheck-v1.0.0.zip). 解开这个发行包，然后打开其中的 HTML。Unpack the distribution and open its HTML file. The original samples, instructions and license travel with it.
+- **源码 / Source checkout:** 直接打开 [index.html](index.html)，保留同目录的脚本与样式。On macOS, run `open index.html`. Anyone serving a checkout from a static web server can use the same page. Using the browser app is completely offline.
 
-## 规则 v1
+### 开始自检 / First check
 
-| 字段 | 模板值 | 行为 |
+1. 选择界面语言。打开规则编辑器，应用预设或导入教师提供的 JSON。Choose a language, then apply a preset or import the organizer’s rule. Organizers can edit the form or JSON and export the finished rule.
+2. 选择或拖入 ZIP，或使用支持目录选择的浏览器选择文件夹。Use Tab and Enter for the pickers. With default macOS WebKit keyboard navigation, use Option-Tab to move between interactive controls. An imported rule and an archive can be selected in either order.
+3. 逐条阅读失败项和修复建议。可返回修改原文件，再重新选择。Read the findings, fix the original submission and select it again. Slow scans provide progress and a cancel control.
+4. 下载人类可读文本或 JSON 回执。Receipts contain applied rules and findings, including any filenames mentioned in them. Review that metadata before sharing. A receipt is a dated snapshot of the checks. It carries no digital signature or file fingerprint.
+
+从源码开始，可先选 [旧版模板](rules-template.json) 和 [正常样例](examples/normal.zip)，再换成[缺少声明的样例](examples/missing-declaration.zip)。后者应指出缺少 `declaration.pdf`。The valid sample satisfies the metadata rules; its contents still appear as unchecked.
+
+## Rules and checks / 规则
+
+Rule schema version numbers are independent of application versions. SubmitCheck v0.1 wrote version **1** JSON. SubmitCheck v1.0 also accepts version **2**. Both formats are validated on import. [Schemas](schemas/) · [Presets](presets/)
+
+| 设置 / Setting | Meaning |
+| --- | --- |
+| v1 `requiredFiles` | Exact, case-sensitive file paths. `rules-template.json` preserves the original 10 MiB per-file and 20 MiB ZIP template. |
+| v2 `requiredPatterns`, `optionalPatterns`, `forbiddenPatterns` | Match names relative to the selected root or single wrapper. Required patterns need a match, optional patterns describe optional items, forbidden matches fail. Ordinary extra files still face the common type, path and size rules. |
+| `allowedExtensions` | Allowed final filename suffixes, compared case-insensitively. An extension says nothing about the file’s true type. |
+| `maxFileBytes`, `maxZipBytes` | Upper limits in bytes, inclusive. ZIP mode compares declared member sizes and the selected archive’s measured file length. |
+| v2 `maxTotalBytes`, `maxFiles`, `maxDepth` | Bound aggregate member size, number of files and component depth under the applicable root. |
+| `topLevel` | `root` requires files directly at the root. `single-folder` requires one wrapping directory and evaluates required paths within it. `any` permits directories and uses exact archive-relative paths. |
+
+In v2 patterns, `*` matches within one path component, `?` matches a single character, and a whole `**` component can match zero or more directory components. Use forward slashes for relative paths. Path matching is case-sensitive. Files differing only by case or equivalent Unicode spellings can collide on another system and are rejected. The editor reports invalid configurations before checking a submission.
+
+## ZIP, 文件夹与回执 / What is verified
+
+| Input | Known | Remains unchecked |
 | --- | --- | --- |
-| `version` | `1` | 使用此版本的字段定义，陌生字段会被拒绝。 |
-| `requiredFiles` | `["report.pdf", "declaration.pdf"]` | 逐项精确匹配相对路径，区分大小写，可为空数组。最多 256 项。 |
-| `allowedExtensions` | `[".pdf", ".txt"]` | 取文件名的最后一个后缀，忽略大小写。允许 1–64 项，每项含前导点、最多 32 个 Unicode 码点。 |
-| `maxFileBytes` | `10485760`（10 MiB） | 比较 ZIP 为每个文件声明的未压缩字节数。 |
-| `maxZipBytes` | `20971520`（20 MiB） | 比较所选 ZIP 本身的实际字节数，包括头、目录和压缩数据。 |
-| `topLevel` | `"root"` | 见下表。 |
+| ZIP | Actual byte length of the selected ZIP, names, structure and metadata consistency, declared compressed and uncompressed member sizes. | File bodies, true file types, CRC calculated from contents, actual bytes after decompression. |
+| Folder | Browser-provided relative paths and file sizes for the selected visible files. The selected folder itself acts as the root. | Future ZIP size, compressed sizes, empty directories and anything the browser did not enumerate. |
+| Unsupported or invalid input | A specific error, with no current passing result. Changing a selection or rule invalidates the earlier receipt. | No conclusion about the submission’s contents. |
 
-| 目录策略 | 所需路径为 `report.pdf` 时 |
-| --- | --- |
-| `root` | 文件必须直接位于 ZIP 根目录，任何子目录都会触发目录检查失败。 |
-| `single-folder` | 根目录只能有一个包装目录。若目录名为 `team/`，则匹配 `team/report.pdf`。允许该目录包含子目录。 |
-| `any` | 允许目录存在，仍从 ZIP 根目录精确匹配。要匹配 `team/report.pdf`，请把完整相对路径写进规则。 |
+大小计算不能验证文档正文或实际解压大小。网页不解压、不执行、不改名、不上传，也不向磁盘写入成员。文件夹模式不会把材料自动制作成 ZIP。分发包中的演示材料全部合成，可安全地重新生成。
 
-大小上限为大于零的整数字节数，恰好等于上限时合规。规则接受不超过 64 KiB 的 UTF-8 JSON。超出规则的整体 ZIP 大小上限时，直接报告大小失败，其余成员项目标为未检查。超出读取器硬上限时结束检查并显示错误。
+The metadata reader supports classic, single-volume ZIP, stored and Deflate, standard 32-bit data descriptors, ASCII or explicitly UTF-8-tagged names, and recognized timestamp/Unix-owner extras. It rejects ZIP64, encryption, multi-volume archives, self-extracting prefixes, trailing padding, archive-wide comments, unsupported compression and unknown supplemental fields. It rejects ambiguous paths, special links, duplicate or inconsistent records, and corrupt headers. A corrupt compressed payload may be undetectable when the metadata is internally consistent.
 
-## 能检查什么
+中文文件名需要明确的 UTF-8 标记。有些 macOS 压缩工具会省略该标记，浏览器便无法确认编码，应用会报告错误。可先使用文件夹模式。如果要检查最终 ZIP，可在材料所在目录运行以下命令，替换成实际文件名，再选取生成的 ZIP。
 
-应用读取 ZIP 结束记录、中央目录、本地文件头及支持的数据描述符，核对结构和声明。每个成员的数据区均被跳过。所选文件留在当前页面内存中，程序没有上传、执行成员、解压或重命名的功能。
+```sh
+python3 -m zipfile -c submission.zip report.pdf declaration.pdf 附注.txt
+```
 
-即使元数据检查通过，正文可能损坏，声明的实际大小也可能不实。工具不验证 PDF 正文、真实类型、CRC、压缩数据的完整性或实际解压字节数。需要这些结论时，请用可信的文件查看器或归档工具另行核对。
+macOS ZIPs may include a separate `__MACOSX/` tree or `._*` metadata files. Those entries participate in the same layout, suffix and count checks as other entries.
 
-支持经典单卷 ZIP 的存储和 Deflate 压缩方式。读取器接受明确的 UTF-8 名称和未标记的 ASCII 名称，拒绝无法确认编码、存在路径冲突、结构不一致或使用不支持特性的归档。符号链接、其他特殊条目及未知的扩展字段也会被拒绝。常见时间戳和 Unix 所有者扩展字段受支持。ZIP64、加密、分卷、自解压前缀和整包注释均超出 v0.1 支持范围。目录、成员数量及头部有独立硬上限，即使自定义规则给出的值更大也会生效。
+**ZIP reader ceilings:** 128 MiB archive, 1,000 entries including directory entries, 4 MiB central directory, 1,024-byte member names, 64 path components and 4,096 bytes of extras per header. User rules cannot increase these ceilings. Folder mode accepts at most 1,000 visible files. Each relative path is limited to 1,024 UTF-8 bytes and 64 components; the selected root name is checked separately. Rule files are limited to 64 KiB. Each v2 list allows 64 patterns of up to 256 Unicode code points. Wildcard evaluation stops at two million matching steps and reports a resource-limit failure.
 
-| 硬上限 | 数值 |
-| --- | --- |
-| ZIP 文件 | 128 MiB |
-| 文件与目录条目合计 | 1,000 |
-| 中央目录 | 4 MiB |
-| 单个条目名称 | 1,024 字节 |
-| 单个头的扩展字段区域 | 4,096 字节 |
-| 路径层数 | 64 |
+## Compatibility / 环境边界
 
-## 合成样例
+Desktop release targets are Chromium, Firefox and WebKit. The verification matrix pairs Ubuntu 24.04 with Chromium, Windows Server 2025 with Firefox, and macOS 15 with WebKit, using Playwright 1.65.2 and its pinned revisions: Chromium 159.0.8154.6, Firefox 159.0 and WebKit 27.2. Mac Edge 158 is also exercised directly. Playwright WebKit is a browser engine build; a Safari desktop or iPhone test must be run separately. Firefox on the development Mac (macOS 27.2.1) could not open its automation profile, so its release check runs on Windows. Older browser versions, older OS releases and platform/engine pairings outside this matrix have no compatibility guarantee. The release’s tested OS baseline is Ubuntu 24.04, Windows Server 2025 and macOS 15 for those pairings. The source and bundled page require JavaScript, File/Blob, TextDecoder, AbortController and current DOM download APIs.
 
-| 选择 | 默认规则下的预期 |
-| --- | --- |
-| `examples/normal.zip` | 已检查项通过，内容仍为未检查。 |
-| `examples/missing-declaration.zip` | 缺少必需的 `declaration.pdf`。 |
-| `examples/wrapped.zip` | 压缩包多套一层 `submission/`。 |
-| `examples/multiple-folders.zip` | 两份 PDF 位于不同子目录，违反 `root`。 |
-| `examples/over-limit.zip` | `oversized.txt` 的声明大小比 10 MiB 上限多一个字节。 |
-| `examples/malformed.zip` | ZIP 结束记录截断，显示错误。 |
-| `examples/normal.zip` 搭配 `examples/tight-zip-limit.json` | ZIP 字节数超过自定义规则的 256 字节上限。 |
+目录选择取决于浏览器是否提供带相对路径的目录选择器。没有此能力时请改选 ZIP。Folder picking and opening local HTML on a phone depend on the browser, OS and file manager. A file manager preview may show the document without running it. Use a browser or a static web copy when that happens. The mobile-viewport checks cover layout and input controls. They do not certify physical-device file managers, assistive technology or embedded webviews.
 
-可运行 `python3 examples/generate.py` 重建样例，`--check` 比较生成结果与仓库中的文件。
+## Development / 维护
 
-## 开发与验收
-
-网页使用原生 HTML、CSS 和经典 JavaScript，没有运行时依赖。开发验证使用 Node.js **26.14.0**、Python 3 标准库以及本地 Chrome、Chromium 或 Edge。在项目根目录运行以下命令。
+运行页面不需要开发工具。The test/build environment pins Node.js **26.14.0** and the browser test dependencies in the lockfile. Use Python **3.9 or newer** for the builder and generators; verification covers Python 3.9.6 on the Mac and 3.12 in CI.
 
 ```sh
 python3 examples/generate.py --check
-node --test tests/*.test.cjs
-node tests/browser.mjs
+npm test
+python3 scripts/build.py
+python3 scripts/build.py --check
+python3 -B tests/build.test.py
+npm ci --ignore-scripts --no-audit --no-fund --cache .npm-cache
+npm audit --audit-level=moderate --cache .npm-cache
+npm run browser:install -- chromium firefox webkit
+npm run test:browser
+node scripts/benchmark.cjs
+python3 scripts/check-release.py
 ```
 
-浏览器测试直接从磁盘打开网页，下载实际模板，选择及拖放样例，在 390 像素宽视口检查布局，并监听文件选择后的页面网络请求及被内容安全策略阻止的网络尝试。测试启动带独立临时配置的无头浏览器，结束后会清理。若浏览器位于自定义位置，可设置 `BROWSER_PATH` 为可执行文件路径。[CI](.github/workflows/ci.yml) 在推送与拉取请求时运行这些命令。
+On Windows use `python` if that is the registered Python launcher. Browser installation is for development and CI. The standalone app requires none of these commands. For a static server on your own machine, run `python3 -m http.server 8000 --bind 127.0.0.1` in the project directory and open `http://127.0.0.1:8000/index.html`.
 
-## 许可与第三方说明
+[Architecture](docs/ARCHITECTURE.md) · [Benchmark and methodology](docs/BENCHMARK.md) · [Release checklist](DEVELOPMENT-V1.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Release notes](docs/RELEASE-1.0.0.md) · [CI](.github/workflows/ci.yml)
 
-应用代码、合成样例与测试按 [MIT 许可证](LICENSE) 发布。网页没有随附第三方库、字体文件或商业素材。示例 PDF 引用标准字体名称，不包含字体程序。开发验证使用系统提供的 Node.js、Python、浏览器与 GitHub Actions，相关软件按各自许可证分发。
+## License / 第三方说明
+
+Original application code, tests, rules and synthetic examples are [MIT licensed](LICENSE). The distributed page bundles no third-party runtime packages, fonts or commercial assets. Original synthetic PDF examples reference a standard font name without embedding font software. Playwright is a development-only dependency from Microsoft, licensed under Apache-2.0. Python, Node, browsers and CI actions are external tools distributed under their respective licenses.

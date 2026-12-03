@@ -320,3 +320,44 @@ test('rejects oversized, truncated and repeated extra fields', async () => {
   await assert.rejects(readZip(archive([{ name: 'Report.pdf', centralExtra: Buffer.concat([time, time]) }])),
     /扩展.*重复/);
 });
+
+test('reports monotonic entry progress for a large archive', async () => {
+  const members = Array.from({ length: 205 }, (unused, index) => ({ name: 'report-' + index + '.pdf' }));
+  const progress = [];
+  const result = await readZip(archive(members), undefined, (value) => progress.push(value));
+
+  assert.equal(result.entries.length, 205);
+  assert.deepEqual(progress[0], { done: 0, total: 205 });
+  assert.deepEqual(progress.at(-1), { done: 205, total: 205 });
+  assert.ok(progress.length > 2, 'progress should include intermediate updates');
+  assert.ok(progress.every(({ done, total }, index) =>
+    total === 205 && (!index || done > progress[index - 1].done)));
+});
+
+test('reports a completed progress event for a structurally valid empty ZIP', async () => {
+  const progress = [];
+
+  await readZip(archive([]), undefined, (value) => progress.push(value));
+
+  assert.deepEqual(progress, [{ done: 0, total: 0 }]);
+});
+
+test('yields so browser tasks can cancel a large ZIP check', async () => {
+  const controller = new AbortController();
+  const members = Array.from({ length: 205 }, (unused, index) => ({ name: 'report-' + index + '.pdf' }));
+  const progress = [];
+  const pending = readZip(archive(members), controller.signal, (value) => {
+    progress.push(value);
+    if (value.done === 0) setTimeout(() => controller.abort(), 0);
+  }, 'en');
+
+  await assert.rejects(pending, { name: 'AbortError', message: /cancelled/i });
+  assert.ok(progress.at(-1).done < 205);
+});
+
+test('explains invalid and unsupported ZIPs in English when requested', async () => {
+  await assert.rejects(readZip(new Blob(['ordinary text']), undefined, undefined, 'en'), /ZIP end record/);
+  await assert.rejects(readZip(archive([{ name: 'report.pdf', flags: 1 }]), undefined, undefined, 'en'), /encrypted ZIP/i);
+  const unreadable = { size: 22, slice() { throw new Error('private disk path'); } };
+  await assert.rejects(readZip(unreadable, undefined, undefined, 'en'), /could not read the ZIP/i);
+});

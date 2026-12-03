@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The SubmitCheck runtime additionally checks case-insensitive suffix uniqueness and compatibility of exact required filenames with the allowed suffixes. It also rejects identical required and forbidden patterns.",
+  "title": "SubmitCheck rules v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "requiredPatterns",
+    "optionalPatterns",
+    "forbiddenPatterns",
+    "allowedExtensions",
+    "maxFileBytes",
+    "maxZipBytes",
+    "maxTotalBytes",
+    "maxFiles",
+    "maxDepth",
+    "topLevel"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 2
+    },
+    "requiredPatterns": {
+      "description": "At least one listed file must match each required pattern.",
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "^(?![\\s\\S]*[\\\\:<>|\"\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}])(?:\\*\\*|(?![^/]*\\*\\*)[^/]*[^/. ])(?:/(?:\\*\\*|(?![^/]*\\*\\*)[^/]*[^/. ])){0,63}$"
+      }
+    },
+    "optionalPatterns": {
+      "description": "Report files matching each optional pattern.",
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "^(?![\\s\\S]*[\\\\:<>|\"\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}])(?:\\*\\*|(?![^/]*\\*\\*)[^/]*[^/. ])(?:/(?:\\*\\*|(?![^/]*\\*\\*)[^/]*[^/. ])){0,63}$"
+      }
+    },
+    "forbiddenPatterns": {
+      "description": "Any listed file matching a forbidden pattern fails validation.",
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "^(?![\\s\\S]*[\\\\:<>|\"\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}])(?:\\*\\*|(?![^/]*\\*\\*)[^/]*[^/. ])(?:/(?:\\*\\*|(?![^/]*\\*\\*)[^/]*[^/. ])){0,63}$"
+      }
+    },
+    "allowedExtensions": {
+      "description": "Allowed final filename suffixes. The app ignores case when comparing suffixes.",
+      "minItems": 1,
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 32,
+        "pattern": "^\\.[^./\\\\\\s\\u0000-\\u001f\\u007f]+$"
+      }
+    },
+    "maxFileBytes": {
+      "description": "Maximum reported size per file, in bytes.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "maxZipBytes": {
+      "description": "Maximum actual size of the ZIP file, in bytes.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "maxTotalBytes": {
+      "description": "Maximum sum of reported file sizes, in bytes.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "maxFiles": {
+      "description": "Maximum file count. Explicit directory entries do not count.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "maxDepth": {
+      "description": "Maximum number of path components, including the filename. Exclude the sole wrapper in single-folder mode.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+    },
+    "topLevel": {
+      "enum": [
+        "root",
+        "single-folder",
+        "any"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "topLevel": {
+            "const": "root"
+          }
+        },
+        "required": [
+          "topLevel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "requiredPatterns": {
+            "items": {
+              "pattern": "^[^/]+$"
+            }
+          },
+          "optionalPatterns": {
+            "items": {
+              "pattern": "^[^/]+$"
+            }
+          },
+          "forbiddenPatterns": {
+            "items": {
+              "pattern": "^[^/]+$"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

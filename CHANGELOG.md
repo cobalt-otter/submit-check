@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0.0
+
+- Added versioned rule definitions, reproducible presets, a form editor and an advanced JSON editor. Existing v0.1 rule files remain usable.
+- Added required, optional and forbidden path patterns, declared aggregate size, entry count and directory depth checks.
+- Added browser folder selection where available, with explicit limits on observable files and ZIP-specific checks.
+- Added bilingual onboarding and results, keyboard controls, progress and cancellation, and self-contained validation receipts in text and JSON.
+- Added a directly openable offline HTML distribution and reproducible ZIP with synthetic examples.
+- Expanded acceptance coverage to served and local-file workflows and added a cross-platform browser matrix and benchmarks.
+
+## 0.1.0
+
+Original offline ZIP metadata validator, editable JSON rules, Chinese instructions, keyboard-accessible pickers, synthetic examples, browser network checks and CI. [Verified v0.1 source](https://github.com/cobalt-otter/submit-check/tree/bf096fb4a98dd596466f33797ee9538fa30c1f26)

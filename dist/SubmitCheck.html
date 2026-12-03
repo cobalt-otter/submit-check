@@ -1,0 +1,2979 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-/ErvUV9QHD78RQrvRjKhm/Pl4tAggKgXMbjrmJf0/g4=&#x27; &#x27;sha256-IRXadZ7zRpoxxN+9rcYnYohurpGb+17cj5HH1bnbvw8=&#x27; &#x27;sha256-pSHQoV0DFFJ3RiWR8KN90Ice5UoMW8aNSoiOEDeTC/8=&#x27; &#x27;sha256-Vz/IIVgza2o4DkeiEZ+KnDx/+Hn5iC7r4/Mg5Nyu4Xk=&#x27; &#x27;sha256-LSkQmpns1BvKtvyPSVPP4PqwoNdMc0lmDf+nqKtPJGE=&#x27; &#x27;sha256-XLJUexnvi/P7+ASlElgvOe7oiYnb8nBQ2kucGgk/Bmc=&#x27;; style-src &#x27;sha256-L5BugJayD1NoPXTaCGkSTqGHqK0tSRnk2ov042lO9/A=&#x27;; img-src data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ec">
+  <link rel="icon" href="data:,">
+  <title>SubmitCheck · 提交包自检</title>
+  <style>
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.55;
+  background: #f5f3ec;
+  color: #172e28;
+  --ink: #172e28;
+  --muted: #465952;
+  --line: #c9d2c8;
+  --surface: #fffefa;
+  --green: #145842;
+  --focus: #1b657a;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2.35rem, 5.9vw, 4.5rem); letter-spacing: -.062em; line-height: 1.085; }
+:lang(zh-CN) h1 { letter-spacing: -.04em; }
+h2 { font-size: clamp(1.25rem, 3vw, 1.5rem); letter-spacing: -.024em; line-height: 1.3; }
+h3 { font-size: 1rem; line-height: 1.35; }
+a { color: var(--green); text-underline-offset: .24em; }
+a:hover { text-decoration-thickness: 2px; }
+button, input, select, textarea { font: inherit; }
+select, textarea, input[type=number] {
+  background: var(--surface);
+  border: 1px solid #829389;
+  border-radius: 7px;
+  color: var(--ink);
+}
+select, input[type=number] { min-height: 44px; padding: 6px 10px; }
+textarea { display: block; padding: 9px 10px; resize: vertical; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible, .pick:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.wrap { width: min(100% - 48px, 1080px); margin-inline: auto; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  z-index: 2;
+  transform: translateY(-180%);
+  padding: 10px 14px;
+  color: var(--ink);
+  background: var(--surface);
+}
+.skip:focus { transform: none; }
+.masthead { border-bottom: 1px solid var(--line); }
+.mast-inner, .mast-actions, .brand { display: flex; align-items: center; }
+.mast-inner { min-height: 69px; justify-content: space-between; gap: 16px; }
+.brand { gap: 9px; font-size: 1.35rem; font-weight: 750; letter-spacing: -.055em; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: #deedb8;
+  background: var(--ink);
+  border-radius: 8px;
+  font-size: 1.18rem;
+}
+.mast-actions { gap: clamp(12px, 3vw, 28px); }
+.mast-actions a { font-size: .9rem; font-weight: 640; }
+.language select { font-size: .9rem; background: transparent; }
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(240px, 1fr);
+  align-items: end;
+  gap: 26px clamp(24px, 5vw, 70px);
+  padding-block: clamp(36px, 6vw, 80px) 32px;
+}
+.lead { max-width: 35em; margin-top: 14px; color: var(--muted); font-size: clamp(.98rem, 2vw, 1.1rem); }
+.intro-link { display: inline-block; margin-top: 12px; font-size: .88rem; font-weight: 640; }
+.privacy {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 13px;
+  align-items: start;
+  padding: 15px 16px;
+  border: 1px solid #bfcdb7;
+  border-radius: 11px;
+  background: #e8efde;
+}
+.privacy h2 { font-size: 1rem; }
+.privacy p { margin-top: 5px; color: var(--muted); font-size: .86rem; }
+.privacy-icon {
+  position: relative;
+  display: block;
+  width: 19px;
+  height: 15px;
+  margin-top: 6px;
+  border: 2px solid #2b5e4a;
+  border-radius: 4px;
+}
+.privacy-icon::before {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 8px;
+  bottom: 100%;
+  left: 3px;
+  border: 2px solid #2b5e4a;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+.workspace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; scroll-margin-top: 20px; }
+.file-card {
+  min-width: 0;
+  min-height: 252px;
+  padding: clamp(17px, 3vw, 25px);
+  background: var(--surface);
+  border: 1px dashed #829389;
+  border-radius: 12px;
+}
+.file-card.dragging { background: #eaf3df; outline: 3px dashed var(--green); outline-offset: -6px; }
+.card-top { display: flex; align-items: center; gap: 12px; }
+.file-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 43px;
+  color: #245841;
+  background: #e7efdc;
+  border-radius: 8px;
+  font: 700 1rem ui-monospace, monospace;
+}
+.zip-icon { color: #35586c; background: #e1edf0; }
+.zip-icon i {
+  width: 7px;
+  height: 23px;
+  border-bottom: 5px solid currentColor;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, currentColor 2px 4px);
+}
+#rules-help, #zip-help { margin: 15px 0; color: var(--muted); font-size: .95rem; }
+.upload-actions, .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pick, .button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 13px;
+  border: 1px solid #829389;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .91rem;
+  font-weight: 650;
+  text-align: center;
+}
+.pick { justify-content: space-between; gap: 10px; cursor: pointer; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick:hover, .button:hover:enabled { background: #edf2e9; }
+.button:disabled { background: #f3f4ef; color: #52625a; }
+.primary-pick, .accent-button { border-color: var(--ink); background: var(--ink); color: #fff; }
+.primary-pick:hover, .accent-button:hover:enabled { background: var(--green); }
+.chevron { font-weight: 500; }
+.filename {
+  display: block;
+  min-height: 1.5em;
+  margin-top: 9px;
+  color: var(--muted);
+  font: .84rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+.picker-hint { margin-top: 6px; color: var(--muted); font-size: .84rem; }
+.report { margin-top: 29px; }
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 9px; }
+.quiet {
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font-size: .91rem;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+.quiet:disabled { color: #546259; text-decoration: none; }
+#summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px 17px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #edefe8;
+}
+.status-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #dbe4d8;
+  font-weight: 750;
+}
+#status-detail { margin-top: 4px; color: var(--muted); font-size: .91rem; overflow-wrap: anywhere; }
+#summary[data-state=pass] { background: #e2f1dc; border-color: #90b796; }
+#summary[data-state=fail], #summary[data-state=error] { background: #f8ece4; border-color: #cb9c83; }
+#summary[data-state=fail] .status-mark, #summary[data-state=error] .status-mark { background: #f2d2bd; color: #743512; }
+#summary[data-state=partial] { background: #f7efd6; border-color: #b69d60; }
+#summary[data-state=partial] .status-mark { background: #ede1b0; color: #514100; }
+.scan-controls, .more-results, .receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 12px;
+}
+.meter { flex: 1 0 min(210px, 100%); }
+.meter-label { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .86rem; }
+progress { display: block; width: 100%; height: 13px; margin-top: 6px; accent-color: var(--green); }
+.retry-button { margin-top: 12px; }
+#results { list-style: none; padding: 0; margin: 3px 0 0; }
+#results li {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 12px;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.tag {
+  align-self: start;
+  min-width: 55px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #e6e8e0;
+  color: #3c5048;
+  text-align: center;
+  font-size: .78rem;
+  font-weight: 680;
+}
+[data-status=pass] .tag { color: #1c5139; background: #e2efdc; }
+[data-status=fail] .tag { color: #703612; background: #f3dcc8; }
+.row-detail, .row-fix { margin-top: 4px; color: var(--muted); font-size: .91rem; white-space: pre-line; }
+.row-fix { color: #62371a; }
+.more-results, .receipt-actions p { color: var(--muted); font-size: .88rem; }
+.receipt-actions {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.receipt-actions p { margin-top: 3px; }
+.rules-editor {
+  margin-top: 22px;
+  border: 1px solid #abb9ad;
+  border-radius: 12px;
+  background: var(--surface);
+  scroll-margin-top: 20px;
+}
+.rules-editor > summary, .advanced-editor > summary {
+  min-height: 49px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 670;
+}
+.rules-editor > summary h2 { display: inline; font-size: 1.13rem; }
+summary::marker { color: var(--green); }
+.editor-body { padding: 3px clamp(16px, 3vw, 24px) 20px; }
+.editor-intro, .editor-note, .field-help { color: var(--muted); font-size: .9rem; }
+.editor-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 12px 0; }
+.preset-field { display: grid; gap: 4px; min-width: min(175px, 100%); font-size: .87rem; font-weight: 630; }
+.editor-note {
+  padding: 9px 11px;
+  border-radius: 6px;
+  background: #e8efe2;
+}
+#rules-form { margin: 13px 0 16px; }
+#rules-form-fields { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.editor-lock { margin: 7px 0; color: #62371a; font-size: .88rem; }
+#rules-form-fields :is(input, textarea, select):disabled, #rules-json:read-only { background: #f3f4ef; }
+.form-grid { display: grid; gap: 11px 14px; margin: 7px 0 12px; }
+.form-grid-lists { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form-grid-limits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.form-grid label { display: grid; gap: 4px; align-content: start; min-width: 0; font-size: .88rem; font-weight: 650; }
+.form-grid textarea, .form-grid input, .form-grid select, #rules-json { width: 100%; min-width: 0; }
+.form-grid textarea, #rules-json { font: .88rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.form-grid textarea { min-height: 60px; }
+.advanced-editor { margin-top: 13px; border: 1px solid var(--line); border-radius: 9px; }
+.advanced-editor > summary { padding: 11px 13px; min-height: 44px; font-size: .92rem; }
+.advanced-body { padding: 0 13px 13px; }
+#rules-json { min-height: 110px; margin: 6px 0 10px; }
+.editor-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  color: var(--muted);
+  font-size: .88rem;
+}
+.editor-feedback p:not(:empty) { margin-top: 8px; overflow-wrap: anywhere; }
+.editor-feedback [data-error=true] { color: #743512; }
+.app-footer { padding: 20px 0 28px; color: var(--muted); font-size: .82rem; }
+@media (max-width: 740px) {
+  .wrap { width: min(100% - 32px, 1080px); }
+  .intro { grid-template-columns: minmax(0, 1fr); padding-bottom: 21px; }
+  .privacy { max-width: 34rem; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .file-card { min-height: 0; }
+  .report { margin-top: 18px; }
+  .form-grid-limits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 400px) {
+  .mast-inner { flex-wrap: wrap; gap: 6px; padding-block: 10px; }
+  .mast-actions { gap: 9px; }
+  .brand { font-size: 1.2rem; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .file-card.dragging, :focus-visible, .pick:focus-within { outline-color: Highlight; }
+}
+</style>
+</head>
+<body>
+  <a class="skip" href="#workspace" data-copy="skip">跳到文件选择</a>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <span class="brand" lang="en"><span class="brand-mark" aria-hidden="true">✓</span>SubmitCheck</span>
+      <div class="mast-actions">
+        <a id="editor-link" href="#rules-editor" data-copy="editorLink">创建规则</a>
+        <label class="language">
+          <span class="sr-only" data-copy="language">页面语言</span>
+          <select id="language">
+            <option value="zh-CN" lang="zh-CN">简体中文</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1 data-copy="heading">提交前，先自检</h1>
+        <p class="lead" data-copy="intro">载入教师或队长提供的规则，再选择提交包。SubmitCheck 会逐项核对文件名、扩展名、大小和目录结构。</p>
+        <a id="template-download" class="intro-link" href="data:application/json;base64,ewogICJ2ZXJzaW9uIjogMSwKICAicmVxdWlyZWRGaWxlcyI6IFsKICAgICJyZXBvcnQucGRmIiwKICAgICJkZWNsYXJhdGlvbi5wZGYiCiAgXSwKICAiYWxsb3dlZEV4dGVuc2lvbnMiOiBbCiAgICAiLnBkZiIsCiAgICAiLnR4dCIKICBdLAogICJtYXhGaWxlQnl0ZXMiOiAxMDQ4NTc2MCwKICAibWF4WmlwQnl0ZXMiOiAyMDk3MTUyMCwKICAidG9wTGV2ZWwiOiAicm9vdCIKfQo=" download="rules-template.json" data-copy="legacyTemplate">下载 v1 JSON 模板</a>
+      </div>
+      <aside class="privacy" aria-labelledby="privacy-title">
+        <span class="privacy-icon" aria-hidden="true"></span>
+        <div>
+          <h2 id="privacy-title" data-copy="privacyTitle">文件只在本机处理</h2>
+          <p id="metadata-scope" data-copy="privacyBody">仅检查文件列表和元数据。ZIP 成员大小采用档案声明值。文件内容、实际解压大小和 CRC 均未验证。</p>
+        </div>
+      </aside>
+    </div>
+    <section class="workspace" id="workspace" aria-label="选择检查文件" data-aria="workspace" tabindex="-1">
+      <div class="file-card" id="rules-drop">
+        <div class="card-top">
+          <span class="file-icon" aria-hidden="true">{ }</span>
+          <h2 data-copy="rulesHeading">检查规则</h2>
+        </div>
+        <p id="rules-help" data-copy="rulesHelp">拖入 JSON 规则，或通过下方的规则编辑器创建。</p>
+        <label class="pick" for="rules-file">
+          <span id="rules-action">选择规则文件</span><span class="chevron" aria-hidden="true">→</span>
+          <input id="rules-file" type="file" accept=".json,application/json" aria-describedby="rules-help rules-name">
+        </label>
+        <span class="filename" id="rules-name" dir="auto">尚未选择 JSON</span>
+      </div>
+      <div class="file-card archive-card" id="zip-drop">
+        <div class="card-top">
+          <span class="file-icon zip-icon" aria-hidden="true"><i></i></span>
+          <h2 data-copy="zipHeading">提交文件</h2>
+        </div>
+        <p id="zip-help" data-copy="zipHelp">拖入准备提交的 ZIP，或选取本地文件。</p>
+        <div class="upload-actions">
+          <label class="pick primary-pick" for="zip-file">
+            <span id="zip-action">选择 ZIP 文件</span><span class="chevron" aria-hidden="true">→</span>
+            <input id="zip-file" type="file" accept=".zip,application/zip" aria-describedby="zip-help zip-name">
+          </label>
+          <label class="pick" id="directory-picker" for="directory-file" hidden>
+            <span data-copy="chooseFolder">检查文件夹</span>
+            <input id="directory-file" type="file" webkitdirectory multiple aria-describedby="directory-fallback zip-name">
+          </label>
+        </div>
+        <span class="filename" id="zip-name" dir="auto">尚未选择 ZIP 或文件夹</span>
+        <p id="directory-fallback" class="picker-hint"></p>
+      </div>
+    </section>
+    <section class="report" aria-labelledby="report-heading">
+      <div class="section-head">
+        <h2 id="report-heading" data-copy="reportHeading">检查结果</h2>
+        <button class="quiet" id="clear" type="button" data-copy="clear" disabled>清空选择</button>
+      </div>
+      <div id="summary" data-state="waiting" tabindex="-1" role="status" aria-live="polite" aria-atomic="true" aria-describedby="metadata-scope">
+        <span class="status-mark" aria-hidden="true" id="status-mark">…</span>
+        <div>
+          <h3 id="status-title">等待文件</h3>
+          <p id="status-detail">规则和提交文件就绪后会自动开始检查。</p>
+        </div>
+      </div>
+      <div id="scan-controls" class="scan-controls" hidden>
+        <div class="meter">
+          <div class="meter-label"><label for="scan-progress" data-copy="progress">读取进度</label><span id="scan-count" aria-hidden="true"></span></div>
+          <progress id="scan-progress"></progress>
+        </div>
+        <button class="button" id="cancel-check" type="button" data-copy="cancel">取消检查</button>
+      </div>
+      <button class="button retry-button" id="retry-check" type="button" data-copy="retry" hidden>重新检查</button>
+      <ul id="results" aria-label="逐项检查结果" data-aria="resultList"></ul>
+      <div class="more-results" id="more-results" hidden>
+        <p id="visible-count" role="status"></p>
+        <button class="button" id="show-more" type="button" data-copy="showMore">显示更多检查项</button>
+      </div>
+      <div id="receipt-actions" class="receipt-actions" hidden>
+        <div>
+          <h3 data-copy="receiptHeading">检查回执</h3>
+          <p id="receipt-note"></p>
+        </div>
+        <div class="button-row">
+          <button class="button" id="receipt-text" type="button" data-copy="receiptText" aria-describedby="receipt-note" disabled>下载文字回执</button>
+          <button class="button" id="receipt-json" type="button" data-copy="receiptJson" aria-describedby="receipt-note" disabled>下载 JSON 回执</button>
+        </div>
+      </div>
+    </section>
+    <details id="rules-editor" class="rules-editor">
+      <summary><h2 data-copy="editorHeading">规则编辑器</h2></summary>
+      <div class="editor-body">
+        <p class="editor-intro" data-copy="editorIntro">从预设开始，按提交要求调整后应用。导出 JSON 即可分发给提交者。</p>
+        <div class="editor-toolbar">
+          <label class="preset-field">
+            <span data-copy="presetLabel">规则预设</span>
+            <select id="rules-preset">
+              <option value="coursework" data-copy="coursework">课程作业</option>
+              <option value="competition" data-copy="competition">竞赛提交</option>
+              <option value="portfolio" data-copy="portfolio">作品集</option>
+            </select>
+          </label>
+          <button id="apply-preset" class="button" type="button" data-copy="applyPreset">应用预设</button>
+          <button id="export-rules" class="button" type="button" data-copy="exportRules" disabled>导出已应用规则</button>
+        </div>
+        <p id="editor-version" class="editor-note"></p>
+        <form id="rules-form" novalidate aria-describedby="editor-version">
+          <p class="editor-lock" id="form-draft-note" data-copy="lockedForm" hidden>请先应用或舍弃 JSON 草稿，再编辑表单。</p>
+          <fieldset id="rules-form-fields">
+            <p class="field-help" id="pattern-help" data-copy="patternHelp">每行一个相对路径或模式。* 匹配同一层中的零个或多个字符，? 匹配一个字符。整段 ** 可跨目录层级。</p>
+            <div class="form-grid form-grid-lists">
+              <label>
+                <span data-copy="requiredPatterns">必需模式</span>
+                <textarea id="required-patterns" rows="3" maxlength="32832" spellcheck="false" autocapitalize="off" aria-describedby="pattern-help"></textarea>
+              </label>
+              <label>
+                <span data-copy="optionalPatterns">可选模式</span>
+                <textarea id="optional-patterns" rows="3" maxlength="32832" spellcheck="false" autocapitalize="off" aria-describedby="pattern-help"></textarea>
+              </label>
+              <label>
+                <span data-copy="forbiddenPatterns">禁止模式</span>
+                <textarea id="forbidden-patterns" rows="3" maxlength="32832" spellcheck="false" autocapitalize="off" aria-describedby="pattern-help"></textarea>
+              </label>
+              <label>
+                <span data-copy="allowedExtensions">允许的扩展名</span>
+                <textarea id="allowed-extensions" rows="3" maxlength="4288" spellcheck="false" autocapitalize="off" aria-describedby="suffix-help"></textarea>
+              </label>
+            </div>
+            <p class="field-help" id="suffix-help" data-copy="suffixHelp">每行一个扩展名，包含开头的点，例如 .pdf。扩展名匹配忽略大小写。</p>
+            <div class="form-grid form-grid-limits">
+              <label>
+                <span data-copy="maxFileBytes">单文件上限（字节）</span>
+                <input id="max-file-bytes" type="number" min="1" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span data-copy="maxZipBytes">整个 ZIP 上限（字节）</span>
+                <input id="max-zip-bytes" type="number" min="1" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span data-copy="maxTotalBytes">文件大小合计上限（字节）</span>
+                <input id="max-total-bytes" type="number" min="1" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span data-copy="maxFiles">文件数量上限</span>
+                <input id="max-files" type="number" min="1" max="1000" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span data-copy="maxDepth">路径深度上限</span>
+                <input id="max-depth" type="number" min="1" max="64" step="1" inputmode="numeric">
+              </label>
+              <label>
+                <span data-copy="topLevel">顶层目录</span>
+                <select id="top-level">
+                  <option value="root" data-copy="root">文件直接在根目录</option>
+                  <option value="single-folder" data-copy="singleFolder">一个顶层文件夹</option>
+                  <option value="any" data-copy="anyFolder">允许任意目录</option>
+                </select>
+              </label>
+            </div>
+            <button class="button accent-button" id="apply-form" type="submit" data-copy="applyForm">应用表单</button>
+          </fieldset>
+        </form>
+        <details class="advanced-editor" id="advanced-editor">
+          <summary data-copy="advanced">高级 JSON 编辑器</summary>
+          <div class="advanced-body">
+            <p class="field-help" id="json-help" data-copy="jsonHelp">支持 v1 和 v2。采用 UTF-8，规则文件上限为 64 KiB。</p>
+            <label for="rules-json" class="sr-only" data-copy="jsonLabel">规则 JSON</label>
+            <textarea id="rules-json" rows="12" maxlength="65536" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="json-help"></textarea>
+            <p class="editor-lock" id="json-draft-note" data-copy="lockedJson" hidden>请先应用或舍弃表单草稿，再编辑 JSON。</p>
+            <button class="button accent-button" id="apply-json" type="button" data-copy="applyJson">应用 JSON</button>
+          </div>
+        </details>
+        <div class="editor-feedback">
+          <p id="draft-feedback" role="status"></p>
+          <button class="quiet" id="revert-draft" type="button" data-copy="revertDraft" hidden>舍弃草稿</button>
+        </div>
+      </div>
+    </details>
+    <footer class="app-footer">
+      <span lang="en">SubmitCheck v1.0.0</span>
+    </footer>
+    <noscript><p role="alert">请启用 JavaScript 以在本机检查文件。 Enable JavaScript to check files on this device.</p></noscript>
+  </main>
+  <script>
+(function () {
+  'use strict';
+
+  const LIMITS = Object.freeze({
+    maxArchiveBytes: 128 * 1024 * 1024,
+    maxEntries: 1000,
+    maxCentralDirectoryBytes: 4 * 1024 * 1024,
+    maxNameBytes: 1024,
+    maxExtraFieldBytes: 4096,
+    maxPathDepth: 64,
+  });
+
+  const PROGRESS_INTERVAL = 64;
+  const END_SIGNATURE = 0x06054b50;
+  const CENTRAL_SIGNATURE = 0x02014b50;
+  const LOCAL_SIGNATURE = 0x04034b50;
+  const DESCRIPTOR_SIGNATURE = 0x08074b50;
+  const END_LENGTH = 22;
+  const CENTRAL_LENGTH = 46;
+  const LOCAL_LENGTH = 30;
+  const UTF8_FLAG = 0x0800;
+  const DESCRIPTOR_FLAG = 0x0008;
+  const ENCRYPTION_FLAGS = 0x2041;
+  const ZIP64_WORD = 0xffff;
+  const ZIP64_DWORD = 0xffffffff;
+  const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+  const INVALID_PATH_CHARACTER = /[\\:<>|?*"\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  const WINDOWS_DEVICE_NAME = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]|conin\$|conout\$)$/iu;
+  const ATTRIBUTE_SYSTEMS = [0, 3, 10, 14, 19]; // DOS, Unix, NTFS, VFAT, macOS
+
+  const MESSAGES = {
+    cancelled: ["ZIP 检查已取消。",
+      "The ZIP check was cancelled."],
+    unreadable: ["无法读取 ZIP 文件。请重新选择文件。",
+      "Could not read the ZIP file. Select it again."],
+    truncated: ["ZIP 文件在读取时被截断。",
+      "The ZIP file ended unexpectedly. Select or rebuild the archive."],
+    unmarkedName: ["ZIP 条目的文件名没有标记为 UTF-8，无法确认编码。",
+      "A non-ASCII ZIP name lacks the UTF-8 flag. Recreate the ZIP with UTF-8 names."],
+    invalidUtf8: ["ZIP 条目的文件名包含无效的 UTF-8。",
+      "A ZIP name contains invalid UTF-8. Recreate the ZIP with UTF-8 names."],
+    pathDepth: ["ZIP 条目的路径超过 64 层。",
+      "A ZIP path exceeds 64 levels. Use fewer nested folders."],
+    unsafePath: ["ZIP 条目的路径不安全。请在原文件中修正名称后重新压缩。",
+      "The ZIP contains an unsafe path. Correct the original name and rebuild the ZIP."],
+    pathCollision: ["ZIP 条目的路径重复或冲突。请修正名称后重新压缩。",
+      "The ZIP contains duplicate or conflicting paths. Correct the names and rebuild the ZIP."],
+    attributeSystem: ["ZIP 条目使用了无法确认文件类型的系统属性格式。",
+      "The ZIP records file types with unsupported system attributes. Rebuild it with a standard ZIP tool."],
+    specialEntry: ["ZIP 含链接或其他不支持的特殊条目。",
+      "The ZIP contains a link or another unsupported special entry. Use ordinary files and folders."],
+    directoryMarker: ["ZIP 条目的目录标记与路径不一致。",
+      "A ZIP directory marker disagrees with its path. Rebuild the ZIP."],
+    zip64: ["此版本无法检查 ZIP64。",
+      "ZIP64 is unsupported. Create a standard 32-bit ZIP."],
+    alternateName: ["ZIP 扩展字段提供了额外的名称。请使用直接标记为 UTF-8 的条目名称。",
+      "A ZIP extra field provides an alternate name. Rebuild the ZIP with names explicitly marked UTF-8."],
+    unsupportedExtra: ["ZIP 含不支持的扩展字段。",
+      "The ZIP contains an unsupported extra field. Recreate the archive with standard options."],
+    damagedExtra: ["ZIP 扩展字段损坏。",
+      "A ZIP extra field is damaged. Rebuild the ZIP."],
+    duplicateExtra: ["ZIP 扩展字段重复。",
+      "A ZIP extra field is repeated. Rebuild the ZIP."],
+    encrypted: ["此版本无法检查加密的 ZIP。",
+      "This is an encrypted ZIP. Select an unencrypted archive."],
+    compression: ["ZIP 使用了不支持的压缩方法。请选择标准存储或 Deflate。",
+      "The ZIP uses an unsupported compression method. Choose Store or Deflate."],
+    unsupportedVersion: ["ZIP 条目需要不受支持的解压版本。",
+      "A ZIP entry requires an unsupported version. Rebuild it with standard Store or Deflate."],
+    unsupportedFlags: ["ZIP 条目使用了不支持的功能标志。",
+      "A ZIP entry uses unsupported feature flags. Rebuild it with standard options."],
+    damagedCentral: ["ZIP 中央目录记录损坏。",
+      "A ZIP central directory record is damaged. Rebuild the ZIP."],
+    invalidEntryLength: ["ZIP 中央目录的条目长度无效。",
+      "An entry has an invalid length in the ZIP central directory. Rebuild the ZIP."],
+    nameTooLong: ["ZIP 条目名称超过 1024 字节。",
+      "A ZIP name exceeds 1024 bytes. Shorten the path."],
+    extraTooLong: ["ZIP 条目的扩展字段超过 4096 字节。",
+      "A ZIP extra field exceeds 4096 bytes. Rebuild the ZIP with standard options."],
+    spanned: ["此版本无法检查分卷 ZIP。",
+      "Split ZIP archives are unsupported. Choose a single ZIP file."],
+    internalAttributes: ["ZIP 条目使用了不支持的内部记录属性。",
+      "A ZIP entry uses unsupported internal attributes. Rebuild it with standard options."],
+    invalidSizeOrCrc: ["ZIP 条目的声明大小或 CRC 元数据无效。",
+      "A ZIP entry has invalid declared size or CRC metadata. Rebuild the ZIP."],
+    surplusCentral: ["ZIP 中央目录包含额外的记录。",
+      "The ZIP central directory has extra records. Rebuild the ZIP."],
+    descriptorRange: ["ZIP 数据描述符的范围无效。",
+      "A ZIP data descriptor has an invalid length. Rebuild the ZIP."],
+    descriptorMismatch: ["ZIP 数据描述符与中央目录不一致。",
+      "A ZIP data descriptor disagrees with the central directory. Rebuild the ZIP."],
+    localOverlap: ["ZIP 本地文件头的位置无效或发生重叠。",
+      "A ZIP local header has an invalid or overlapping location. Rebuild the ZIP."],
+    damagedLocal: ["ZIP 本地文件头损坏。",
+      "A ZIP local header is damaged. Rebuild the ZIP."],
+    localMetadataMismatch: ["ZIP 本地文件头与中央目录的元数据不一致。",
+      "A ZIP local header disagrees with central directory metadata. Rebuild the ZIP."],
+    localNameLength: ["ZIP 本地文件头与中央目录的名称长度不一致。",
+      "A ZIP name length differs between the local header and central directory. Rebuild the ZIP."],
+    entryOverlap: ["ZIP 条目声明的数据超出范围或与其他记录重叠。",
+      "A ZIP entry claims data outside its range or overlapping another record. Rebuild the ZIP."],
+    localNameMismatch: ["ZIP 本地文件头与中央目录的名称不一致。",
+      "A ZIP name differs between the local header and central directory. Rebuild the ZIP."],
+    surplusLocal: ["ZIP 本地记录边界包含多余数据。",
+      "A ZIP local record contains extra bytes at its boundary. Rebuild the ZIP."],
+    missingEnd: ["文件缺少有效的 ZIP 结束记录。",
+      "The file lacks a valid ZIP end record. Select or rebuild a standard ZIP."],
+    archiveLimit: ["ZIP 文件超过 128 MiB 的安全上限。",
+      "The ZIP exceeds the 128 MiB safety limit. Choose a smaller ZIP."],
+    invalidEnd: ["ZIP 结束记录无效。请重新压缩为不带归档注释或尾部额外数据的标准 ZIP。",
+      "The ZIP end record is invalid. Rebuild a standard ZIP without archive comments or trailing data."],
+    entryLimit: ["ZIP 超过 1000 个条目的安全上限。",
+      "The ZIP exceeds the 1000-entry safety limit. Reduce the entry count."],
+    centralLimit: ["ZIP 中央目录超过 4 MiB 的安全上限。",
+      "The ZIP central directory exceeds the 4 MiB safety limit. Use shorter names or fewer entries."],
+    centralRange: ["ZIP 中央目录的范围或条目数量无效。",
+      "The ZIP central directory range or entry count is invalid. Rebuild the ZIP."],
+    localRange: ["ZIP 本地记录范围无效，可能含有额外的前置数据。",
+      "The ZIP local record range is invalid. Rebuild it without any leading data."],
+  };
+
+  function errorFor(lang) {
+    const language = lang === 'en' ? 1 : 0;
+    return (code) => new Error(MESSAGES[code][language]);
+  }
+
+  function word(view, offset) {
+    return view.getUint16(offset, true);
+  }
+
+  function dword(view, offset) {
+    return view.getUint32(offset, true);
+  }
+
+  function checkAbort(signal, error) {
+    if (signal?.aborted) {
+      throw new DOMException(error('cancelled').message, 'AbortError');
+    }
+  }
+
+  async function yieldToBrowser(signal, error) {
+    await new Promise((resume) => setTimeout(resume, 0));
+    checkAbort(signal, error);
+  }
+
+  async function readBytes(file, from, to, signal, error) {
+    checkAbort(signal, error);
+    let bytes;
+    try {
+      bytes = new Uint8Array(await file.slice(from, to).arrayBuffer());
+    } catch {
+      checkAbort(signal, error);
+      throw error('unreadable');
+    }
+    checkAbort(signal, error);
+    if (bytes.length !== to - from) {
+      throw error('truncated');
+    }
+    return bytes;
+  }
+
+  function decodeName(bytes, flags, error) {
+    if (!(flags & UTF8_FLAG) && bytes.some((byte) => byte > 127)) {
+      throw error('unmarkedName');
+    }
+    try {
+      return utf8.decode(bytes);
+    } catch {
+      throw error('invalidUtf8');
+    }
+  }
+
+  function registerPath(root, name, directory, error) {
+    const path = directory ? name.slice(0, -1) : name;
+    const segments = path.split('/');
+    if (segments.length > LIMITS.maxPathDepth) {
+      throw error('pathDepth');
+    }
+    if (INVALID_PATH_CHARACTER.test(path) || segments.some((segment) =>
+      !segment || segment.endsWith('.') || segment.endsWith(' ')
+      || WINDOWS_DEVICE_NAME.test(segment.split('.')[0].trimEnd()))) {
+      throw error('unsafePath');
+    }
+
+    // Compare names for collisions across common filesystems. Keep original bytes for display.
+    let children = root;
+    for (const [index, segment] of segments.entries()) {
+      const last = index === segments.length - 1;
+      const isDirectory = !last || directory;
+      const key = segment.toLowerCase().toUpperCase().normalize('NFC');
+      const existing = children.get(key);
+      if (existing) {
+        if (existing.name !== segment || !existing.children || !isDirectory || (last && existing.explicit)) {
+          throw error('pathCollision');
+        }
+        if (last) existing.explicit = true;
+        children = existing.children;
+      } else {
+        const descendants = isDirectory ? new Map() : null;
+        children.set(key, { name: segment, explicit: last, children: descendants });
+        children = descendants;
+      }
+    }
+  }
+
+  function checkEntryType(system, attributes, directory, error) {
+    if (!ATTRIBUTE_SYSTEMS.includes(system)) {
+      throw error('attributeSystem');
+    }
+    const mode = attributes >>> 28;
+    const windowsDirectory = (attributes & 0x10) !== 0;
+    // Reject volume labels, device entries, reparse points and Unix special files.
+    if ((attributes & 0x0448) || (mode !== 0 && mode !== 4 && mode !== 8)) {
+      throw error('specialEntry');
+    }
+    if (((windowsDirectory || mode === 4) && !directory) || (mode === 8 && directory)) {
+      throw error('directoryMarker');
+    }
+  }
+
+  function validExtraData(id, data, central, error) {
+    switch (id) {
+      case 0x000a: { // NTFS timestamps
+        if (data.length !== 32) return false;
+        const view = new DataView(data.buffer, data.byteOffset, data.length);
+        return dword(view, 0) === 0 && word(view, 4) === 1 && word(view, 6) === 24;
+      }
+      case 0x5455: { // Extended timestamps
+        const flags = data[0];
+        if (!data.length || (flags & ~7)) return false;
+        const timestamps = (flags & 1) + ((flags >>> 1) & 1) + ((flags >>> 2) & 1);
+        return data.length === 1 + 4 * timestamps || (central && data.length === 1 + 4 * (flags & 1));
+      }
+      case 0x5855: // Original Info-ZIP Unix timestamps and optional owner
+        return data.length === 8 || (!central && data.length === 12);
+      case 0x7855: // Older Info-ZIP Unix owner
+        return data.length === (central ? 0 : 4);
+      case 0x7875: { // Info-ZIP Unix owner with variable-width IDs
+        const groupLengthOffset = 2 + data[1];
+        const groupLength = data[groupLengthOffset];
+        return data[0] === 1 && data[1] > 0 && groupLength > 0
+          && groupLengthOffset + 1 + groupLength === data.length;
+      }
+      case 0x0001:
+        throw error('zip64');
+      case 0x7075:
+      case 0x554e:
+        throw error('alternateName');
+      default:
+        throw error('unsupportedExtra');
+    }
+  }
+
+  function checkExtraFields(bytes, start, end, central, error) {
+    if (start === end) return;
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const seen = new Set();
+    let offset = start;
+    while (offset < end) {
+      if (offset + 4 > end) {
+        throw error('damagedExtra');
+      }
+      const id = word(view, offset);
+      const dataStart = offset + 4;
+      const next = dataStart + word(view, offset + 2);
+      if (seen.has(id)) {
+        throw error('duplicateExtra');
+      }
+      if (next > end || !validExtraData(id, bytes.subarray(dataStart, next), central, error)) {
+        throw error('damagedExtra');
+      }
+      seen.add(id);
+      offset = next;
+    }
+  }
+
+  function checkFormat(version, flags, method, error) {
+    if (flags & ENCRYPTION_FLAGS) {
+      throw error('encrypted');
+    }
+    if (method !== 0 && method !== 8) {
+      throw error('compression');
+    }
+    if (version === 45) {
+      throw error('zip64');
+    }
+    if (version !== 10 && version !== 20) {
+      throw error('unsupportedVersion');
+    }
+    const allowedFlags = UTF8_FLAG | DESCRIPTOR_FLAG | (method === 8 ? 0x0006 : 0);
+    if ((flags & ~allowedFlags) !== 0) {
+      throw error('unsupportedFlags');
+    }
+  }
+
+  async function readCentralDirectory(bytes, count, signal, error) {
+    const view = new DataView(bytes.buffer);
+    const records = [];
+    const paths = new Map();
+    let offset = 0;
+
+    for (let index = 0; index < count; index += 1) {
+      if (offset + CENTRAL_LENGTH > bytes.length || dword(view, offset) !== CENTRAL_SIGNATURE) {
+        throw error('damagedCentral');
+      }
+      const nameLength = word(view, offset + 28);
+      const extraLength = word(view, offset + 30);
+      const commentLength = word(view, offset + 32);
+      const nameStart = offset + CENTRAL_LENGTH;
+      const nameEnd = nameStart + nameLength;
+      const next = nameEnd + extraLength + commentLength;
+      if (!nameLength || next > bytes.length) {
+        throw error('invalidEntryLength');
+      }
+      if (nameLength > LIMITS.maxNameBytes) {
+        throw error('nameTooLong');
+      }
+      if (extraLength > LIMITS.maxExtraFieldBytes) {
+        throw error('extraTooLong');
+      }
+      const version = word(view, offset + 6);
+      const flags = word(view, offset + 8);
+      const method = word(view, offset + 10);
+      const crc = dword(view, offset + 16);
+      const compressedSize = dword(view, offset + 20);
+      const size = dword(view, offset + 24);
+      const disk = word(view, offset + 34);
+      const localOffset = dword(view, offset + 42);
+      if (disk === ZIP64_WORD || [compressedSize, size, localOffset].includes(ZIP64_DWORD)) {
+        throw error('zip64');
+      }
+      if (disk !== 0) {
+        throw error('spanned');
+      }
+      checkFormat(version, flags, method, error);
+
+      const originalName = bytes.subarray(nameStart, nameEnd);
+      const name = decodeName(originalName, flags, error);
+      const directory = name.endsWith('/');
+      if (word(view, offset + 36) & ~1) {
+        throw error('internalAttributes');
+      }
+      checkEntryType(bytes[offset + 5], dword(view, offset + 38), directory, error);
+      checkExtraFields(bytes, nameEnd, nameEnd + extraLength, true, error);
+      registerPath(paths, name, directory, error);
+      if ((method === 0 && compressedSize !== size) || (size > 0 && compressedSize === 0)
+          || (size === 0 && crc !== 0) || (directory && size !== 0)) {
+        throw error('invalidSizeOrCrc');
+      }
+      records.push({
+        originalName,
+        localOffset,
+        version,
+        flags,
+        method,
+        timestamp: dword(view, offset + 12),
+        crc,
+        entry: { name, size, compressedSize, directory },
+      });
+      offset = next;
+      const done = index + 1;
+      if (done % PROGRESS_INTERVAL === 0 && done < count) {
+        await yieldToBrowser(signal, error);
+      }
+    }
+    if (offset !== bytes.length) {
+      throw error('surplusCentral');
+    }
+    return records;
+  }
+
+  function sameMetadata(view, offset, record, allowZero = false) {
+    const expected = [record.crc, record.entry.compressedSize, record.entry.size];
+    return expected.every((value, index) => {
+      const actual = dword(view, offset + index * 4);
+      return actual === value || (allowZero && actual === 0);
+    });
+  }
+
+  async function checkDescriptor(file, start, end, record, signal, error) {
+    const length = end - start;
+    if (length !== 12 && length !== 16) {
+      throw error('descriptorRange');
+    }
+    const descriptor = new DataView((await readBytes(file, start, end, signal, error)).buffer);
+    const signed = length === 16;
+    if ((signed && dword(descriptor, 0) !== DESCRIPTOR_SIGNATURE)
+        || !sameMetadata(descriptor, signed ? 4 : 0, record)) {
+      throw error('descriptorMismatch');
+    }
+  }
+
+  async function checkLocalRecord(file, record, boundary, signal, error) {
+    const { originalName, localOffset, version, flags, method, timestamp, entry } = record;
+    const headerEnd = localOffset + LOCAL_LENGTH;
+    if (headerEnd > boundary) {
+      throw error('localOverlap');
+    }
+    const header = new DataView((await readBytes(file, localOffset, headerEnd, signal, error)).buffer);
+    if (dword(header, 0) !== LOCAL_SIGNATURE) {
+      throw error('damagedLocal');
+    }
+    const hasDescriptor = (flags & DESCRIPTOR_FLAG) !== 0;
+    if (word(header, 4) !== version || word(header, 6) !== flags || word(header, 8) !== method
+        || dword(header, 10) !== timestamp || !sameMetadata(header, 14, record, hasDescriptor)) {
+      throw error('localMetadataMismatch');
+    }
+
+    const nameLength = word(header, 26);
+    const extraLength = word(header, 28);
+    if (nameLength !== originalName.length) {
+      throw error('localNameLength');
+    }
+    if (extraLength > LIMITS.maxExtraFieldBytes) {
+      throw error('extraTooLong');
+    }
+    const dataStart = headerEnd + nameLength + extraLength;
+    const dataEnd = dataStart + entry.compressedSize;
+    if (dataEnd > boundary) {
+      throw error('entryOverlap');
+    }
+
+    // Use the directory metadata to skip member data without reading it.
+    const metadata = await readBytes(file, headerEnd, dataStart, signal, error);
+    const name = metadata.subarray(0, nameLength);
+    if (!name.every((byte, index) => byte === originalName[index])) {
+      throw error('localNameMismatch');
+    }
+    checkExtraFields(metadata, nameLength, metadata.length, false, error);
+    if (hasDescriptor) {
+      await checkDescriptor(file, dataEnd, boundary, record, signal, error);
+    } else if (dataEnd !== boundary) {
+      throw error('surplusLocal');
+    }
+  }
+
+  async function readZip(file, signal, onProgress, lang = 'zh-CN') {
+    const error = errorFor(lang);
+    checkAbort(signal, error);
+    if (!Number.isSafeInteger(file?.size) || file.size < END_LENGTH || typeof file.slice !== 'function') {
+      throw error('missingEnd');
+    }
+    if (file.size > LIMITS.maxArchiveBytes) {
+      throw error('archiveLimit');
+    }
+    const endOffset = file.size - END_LENGTH;
+    // Restrict the format to a comment-free end record so tail scanning never reads payload.
+    const end = new DataView((await readBytes(file, endOffset, file.size, signal, error)).buffer);
+    if (dword(end, 0) !== END_SIGNATURE || word(end, 20) !== 0) {
+      throw error('invalidEnd');
+    }
+    const disk = word(end, 4);
+    const directoryDisk = word(end, 6);
+    const diskCount = word(end, 8);
+    const count = word(end, 10);
+    const directorySize = dword(end, 12);
+    const directoryOffset = dword(end, 16);
+    if ([disk, directoryDisk, diskCount, count].includes(ZIP64_WORD)
+        || [directorySize, directoryOffset].includes(ZIP64_DWORD)) {
+      throw error('zip64');
+    }
+    if (disk !== 0 || directoryDisk !== 0 || diskCount !== count) {
+      throw error('spanned');
+    }
+    if (count > LIMITS.maxEntries) {
+      throw error('entryLimit');
+    }
+    if (directorySize > LIMITS.maxCentralDirectoryBytes) {
+      throw error('centralLimit');
+    }
+    if (directoryOffset + directorySize !== endOffset || count * CENTRAL_LENGTH > directorySize) {
+      throw error('centralRange');
+    }
+
+    if (count > 0) onProgress?.({ done: 0, total: count });
+    const directory = await readBytes(file, directoryOffset, endOffset, signal, error);
+    const records = await readCentralDirectory(directory, count, signal, error);
+    const ordered = [...records].sort((first, second) => first.localOffset - second.localOffset);
+    if ((ordered[0]?.localOffset ?? directoryOffset) !== 0
+        || (ordered[ordered.length - 1]?.localOffset ?? 0) > directoryOffset) {
+      throw error('localRange');
+    }
+
+    for (let index = 0; index < ordered.length; index += 1) {
+      const next = ordered[index + 1]?.localOffset ?? directoryOffset;
+      await checkLocalRecord(file, ordered[index], next, signal, error);
+      const done = index + 1;
+      if (done % PROGRESS_INTERVAL === 0 || done === count) {
+        onProgress?.({ done, total: count });
+        checkAbort(signal, error);
+        if (done < count) await yieldToBrowser(signal, error);
+      }
+    }
+    if (count === 0) onProgress?.({ done: 0, total: 0 });
+    checkAbort(signal, error);
+    return { entries: records.map((record) => record.entry), archiveSize: file.size };
+  }
+
+  const api = Object.freeze({ readZip, registerPath, LIMITS });
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    globalThis.SubmitZip = api;
+  }
+})();
+</script>
+  <script>
+(function (root) {
+  "use strict";
+
+  function freezeRule(rule) {
+    for (const value of Object.values(rule)) {
+      if (Array.isArray(value)) Object.freeze(value);
+    }
+    return Object.freeze(rule);
+  }
+
+  const template = freezeRule({
+    version: 1,
+    requiredFiles: ["report.pdf", "declaration.pdf"],
+    allowedExtensions: [".pdf", ".txt"],
+    maxFileBytes: 10485760,
+    maxZipBytes: 20971520,
+    topLevel: "root"
+  });
+
+  const presets = Object.freeze({
+    coursework: freezeRule({
+      version: 2,
+      requiredPatterns: ["report.pdf", "declaration.pdf"],
+      optionalPatterns: ["notes.txt"],
+      forbiddenPatterns: ["draft-*.pdf"],
+      allowedExtensions: [".pdf", ".txt"],
+      maxFileBytes: 10485760,
+      maxZipBytes: 20971520,
+      maxTotalBytes: 20971520,
+      maxFiles: 20,
+      maxDepth: 1,
+      topLevel: "root"
+    }),
+    competition: freezeRule({
+      version: 2,
+      requiredPatterns: ["submission.pdf", "declaration.pdf"],
+      optionalPatterns: ["supporting/**/*.pdf", "supporting/**/*.txt"],
+      forbiddenPatterns: ["**/.DS_Store", "**/Thumbs.db", "**/draft-*"],
+      allowedExtensions: [".pdf", ".txt"],
+      maxFileBytes: 16777216,
+      maxZipBytes: 33554432,
+      maxTotalBytes: 50331648,
+      maxFiles: 40,
+      maxDepth: 4,
+      topLevel: "single-folder"
+    }),
+    portfolio: freezeRule({
+      version: 2,
+      requiredPatterns: ["portfolio.pdf"],
+      optionalPatterns: ["README.txt", "projects/**/*.pdf", "projects/**/*.png", "projects/**/*.jpg"],
+      forbiddenPatterns: ["**/.DS_Store", "**/Thumbs.db", "**/draft-*"],
+      allowedExtensions: [".pdf", ".txt", ".png", ".jpg", ".jpeg"],
+      maxFileBytes: 16777216,
+      maxZipBytes: 50331648,
+      maxTotalBytes: 67108864,
+      maxFiles: 80,
+      maxDepth: 6,
+      topLevel: "any"
+    })
+  });
+
+  const v1Fields = Object.keys(template);
+  const v2Fields = Object.keys(presets.coursework);
+  const patternFields = ["requiredPatterns", "optionalPatterns", "forbiddenPatterns"];
+  const topLevels = ["root", "single-folder", "any"];
+  const maxRequiredFiles = 256;
+  const maxExtensions = 64;
+  const maxExtensionLength = 32;
+  const maxPatterns = 64;
+  const maxPatternLength = 256;
+  const maxEntries = 1000;
+  const maxDepth = 64;
+  const invalidPathCharacter = /[\\:<>|"\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  const wildcard = /[*?]/u;
+
+  function translator(lang) {
+    return /^en(?:-|$)/i.test(lang) ? (_zh, en) => en : (zh) => zh;
+  }
+
+  function validateRules(raw, lang = "zh-CN") {
+    const t = translator(lang);
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
+      throw new Error(t("规则文件须包含一个 JSON 对象。请下载模板并编辑。",
+        "Rules must be a JSON object. Edit a rule template and try again."));
+    }
+    if (raw.version !== 1 && raw.version !== 2) {
+      throw new Error(t("请将 version 设为数字 1 或 2。", "Set version to the number 1 or 2."));
+    }
+
+    const isV2 = raw.version === 2;
+    const fields = isV2 ? v2Fields : v1Fields;
+    const extra = Object.keys(raw).find((key) => !fields.includes(key));
+    if (extra !== undefined) {
+      throw new Error(t("规则含有未知字段 “" + extra + "”。请按模板核对字段名。",
+        "Unknown rule field “" + extra + "”. Check the field names in the template."));
+    }
+    const missing = fields.find((field) => !Object.prototype.hasOwnProperty.call(raw, field));
+    if (missing) {
+      throw new Error(t("规则缺少字段 " + missing + "。请参考模板填写。",
+        "The rules are missing " + missing + ". Use the template to supply it."));
+    }
+    if (!topLevels.includes(raw.topLevel)) {
+      throw new Error(t("请将 topLevel 设为 root、single-folder 或 any。",
+        "Set topLevel to root, single-folder, or any."));
+    }
+
+    const requiredPaths = isV2 ? validatePatterns(raw, t) : validateRequiredFiles(raw, t);
+    const extensions = validateExtensions(raw.allowedExtensions, t);
+    validateRequiredExtensions(requiredPaths, extensions, isV2 ? "requiredPatterns" : "requiredFiles", t);
+    validateLimit(raw, "maxFileBytes", Number.MAX_SAFE_INTEGER, true, t);
+    validateLimit(raw, "maxZipBytes", Number.MAX_SAFE_INTEGER, true, t);
+    if (isV2) {
+      validateLimit(raw, "maxTotalBytes", Number.MAX_SAFE_INTEGER, true, t);
+      validateLimit(raw, "maxFiles", maxEntries, false, t);
+      validateLimit(raw, "maxDepth", maxDepth, false, t);
+    }
+
+    return Object.fromEntries(fields.map((field) => {
+      const value = raw[field];
+      return [field, Array.isArray(value) ? [...value] : value];
+    }));
+  }
+
+  function validateLimit(raw, field, maximum, bytes, t) {
+    if (Number.isSafeInteger(raw[field]) && raw[field] > 0 && raw[field] <= maximum) return;
+    if (bytes) {
+      throw new Error(t("请将 " + field + " 设为大于 0 的安全整数，单位为字节。",
+        "Set " + field + " to a positive safe integer in bytes."));
+    }
+    throw new Error(t("请将 " + field + " 设为 1 至 " + maximum + " 的整数。",
+      "Set " + field + " to an integer from 1 through " + maximum + "."));
+  }
+
+  function validateRequiredFiles({ requiredFiles, topLevel }, t) {
+    if (!Array.isArray(requiredFiles)) {
+      throw new Error(t("请将 requiredFiles 设为文件名数组。没有必需文件时可填 []。",
+        "Set requiredFiles to an array of filenames. Use [] if none are required."));
+    }
+    if (requiredFiles.length > maxRequiredFiles) {
+      throw new Error(t("requiredFiles 最多可填 " + maxRequiredFiles + " 个路径。请减少必需文件项。",
+        "requiredFiles allows up to " + maxRequiredFiles + " paths. Remove some paths."));
+    }
+    const names = new Set();
+    for (const name of requiredFiles) {
+      if (typeof name !== "string" || /[\\\u0000-\u001f\u007f]/u.test(name) ||
+          /^[a-z]:/i.test(name) ||
+          name.split("/").some((part) => part === "" || part === "." || part === "..")) {
+        throw new Error(t("请在 requiredFiles 中填写用 / 分隔的相对文件路径。",
+          "Use relative file paths separated by / in requiredFiles."));
+      }
+      if (topLevel === "root" && name.includes("/")) {
+        throw new Error(t("topLevel 为 root 时，请在 requiredFiles 中填写不带目录的文件名。",
+          "Use filenames without directories in requiredFiles when topLevel is root."));
+      }
+      if (names.has(name)) {
+        throw new Error(t("请删除 requiredFiles 中重复的文件名或路径。",
+          "Remove duplicate filenames or paths in requiredFiles."));
+      }
+      names.add(name);
+    }
+    return requiredFiles;
+  }
+
+  function validatePatterns(raw, t) {
+    for (const field of patternFields) {
+      const values = raw[field];
+      if (!Array.isArray(values) || values.length > maxPatterns) {
+        throw new Error(t(field + " 须为最多含 " + maxPatterns + " 项的数组。无规则可填 []。",
+          field + " must be an array of up to " + maxPatterns + " patterns. Use [] for an empty list."));
+      }
+      const seen = new Set();
+      for (const pattern of values) {
+        if (!validPattern(pattern, raw.topLevel)) {
+          throw new Error(t(field + " 须填写最长 " + maxPatternLength + " 字符的安全相对路径或通配路径。" +
+            "请用 / 分隔，root 不允许目录，** 须独占一层。",
+          field + " requires safe relative paths or globs up to " + maxPatternLength + " characters. " +
+            "Use / as the separator, omit directories in root mode, and put ** in its own component."));
+        }
+        if (seen.has(pattern)) {
+          throw new Error(t("请删除 " + field + " 中重复的 “" + pattern + "”。",
+            "Remove the duplicate “" + pattern + "” in " + field + "."));
+        }
+        seen.add(pattern);
+      }
+    }
+    const forbidden = new Set(raw.forbiddenPatterns);
+    const contradiction = raw.requiredPatterns.find((pattern) => forbidden.has(pattern));
+    if (contradiction) {
+      throw new Error(t("requiredPatterns 中的 “" + contradiction + "” 同时出现在 forbiddenPatterns 中。请保留一项。",
+        "requiredPatterns lists “" + contradiction + "” in forbiddenPatterns as well. Keep one of the two."));
+    }
+    return raw.requiredPatterns.filter((pattern) => !wildcard.test(pattern));
+  }
+
+  function validPattern(pattern, policy) {
+    if (typeof pattern !== "string" || pattern.length > maxPatternLength * 2 ||
+        Array.from(pattern).length > maxPatternLength || invalidPathCharacter.test(pattern)) {
+      return false;
+    }
+    const parts = pattern.split("/");
+    return parts.length <= maxDepth && (policy !== "root" || parts.length === 1) &&
+      parts.every((part) => part && !part.endsWith(".") && !part.endsWith(" ") &&
+        (!part.includes("**") || part === "**"));
+  }
+
+  function validateExtensions(extensions, t) {
+    if (!Array.isArray(extensions) || extensions.length === 0) {
+      throw new Error(t("请在 allowedExtensions 数组中填写至少一个允许的扩展名，例如 .pdf。",
+        "Supply at least one suffix such as .pdf in allowedExtensions."));
+    }
+    if (extensions.length > maxExtensions) {
+      throw new Error(t("allowedExtensions 最多可填 " + maxExtensions + " 项。请减少扩展名。",
+        "allowedExtensions allows up to " + maxExtensions + " suffixes. Remove some suffixes."));
+    }
+    const seen = new Set();
+    for (const extension of extensions) {
+      if (typeof extension !== "string" || !/^\.[^./\\\s\u0000-\u001f\u007f]+$/u.test(extension)) {
+        throw new Error(t("allowedExtensions 中的每项须以点开头并填写一个扩展名，例如 .pdf。",
+          "Each item in allowedExtensions must be a single suffix starting with a dot, such as .pdf."));
+      }
+      if (Array.from(extension).length > maxExtensionLength) {
+        throw new Error(t("allowedExtensions 的每项最多可填 " + maxExtensionLength + " 个字符，包括开头的点。",
+          "Each item in allowedExtensions can contain up to " + maxExtensionLength + " characters, including the dot."));
+      }
+      const key = extension.toLowerCase();
+      if (seen.has(key)) {
+        throw new Error(t("请删除 allowedExtensions 中重复的扩展名。扩展名不区分大小写。",
+          "Remove duplicate suffixes in allowedExtensions. Suffix matching ignores case."));
+      }
+      seen.add(key);
+    }
+    return seen;
+  }
+
+  function validateRequiredExtensions(paths, extensions, field, t) {
+    for (const name of paths) {
+      const extension = extensionFor(name);
+      if (extension === "") {
+        throw new Error(t("请在 " + field + " 中为 “" + name + "” 指定带允许扩展名的文件名。",
+          "Give “" + name + "” in " + field + " an allowed filename suffix."));
+      }
+      if (!extensions.has(extension)) {
+        throw new Error(t(field + " 中的 “" + name + "” 使用了 " + extension +
+          "。请将该扩展名加入 allowedExtensions，或修改必需文件名。",
+        field + " uses the suffix " + extension + " for “" + name +
+          "”. Add the suffix to allowedExtensions or change the required path."));
+      }
+    }
+  }
+
+  const codeTitles = {
+    "zip-size": ["ZIP 大小", "ZIP size"],
+    "top-level": ["顶层目录", "Top-level directory"],
+    "required-file": ["必需文件", "Required file"],
+    "required-pattern": ["必需模式", "Required pattern"],
+    "optional-pattern": ["可选模式", "Optional pattern"],
+    "forbidden-pattern": ["禁止模式", "Forbidden pattern"],
+    "extension": ["扩展名", "File extension"],
+    "file-size": ["单文件大小", "Individual file size"],
+    "total-size": ["文件总大小", "Total file size"],
+    "file-count": ["文件数量", "File count"],
+    "path-depth": ["路径深度", "Path depth"],
+    "path-safety": ["路径安全性", "Path safety"],
+    "duplicate-path": ["重复路径", "Duplicate path"],
+    "case-collision": ["路径大小写或 Unicode 冲突", "Case or Unicode path collision"],
+    "path-collision": ["文件与目录路径冲突", "File and directory path collision"],
+    "resource-limit": ["检查资源上限", "Inspection resource limit"],
+    "metadata": ["条目元数据", "Entry metadata"],
+    "content-integrity": ["文件内容与完整性", "File contents and integrity"]
+  };
+
+  const v2PatternGroups = [
+    ["requiredPatterns", "required-pattern"],
+    ["optionalPatterns", "optional-pattern"],
+    ["forbiddenPatterns", "forbidden-pattern"]
+  ];
+  const maxPathBytes = 1024;
+  const maxGlobSteps = 2000000;
+  const windowsDevice = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]|conin\$|conout\$)$/iu;
+  const statusOrder = { fail: 0, unchecked: 1, pass: 2 };
+
+  class GlobWorkLimit extends Error {}
+
+  function compareText(left, right) {
+    if (left < right) return -1;
+    return left === right ? 0 : 1;
+  }
+
+  function evaluate(rules, metadata, lang = "zh-CN") {
+    const t = translator(lang);
+    const row = (status, code, detail, fix = "") => ({ status, title: t(...codeTitles[code]), detail, fix, code });
+    const fromDirectory = metadata?.source === "directory";
+    const display = { t, row, fromDirectory };
+    const isV2 = rules.version === 2;
+    const finish = (rows) => isV2 ? rows.sort((left, right) =>
+      statusOrder[left.status] - statusOrder[right.status] || compareText(left.code, right.code)) : rows;
+    const zip = checkZipSize(rules.maxZipBytes, metadata?.archiveSize, display);
+    const content = contentRow(display);
+    const skip = (issues, reason, fix) => finish([
+      zip, ...issues, ...skippedChecks(rules, reason, fix, display), content
+    ]);
+
+    if (zip.status === "fail") {
+      return skip([], t("ZIP 超出规则上限，已跳过此项。", "Skipped because the ZIP exceeds the rule limit."), zip.fix);
+    }
+    const entries = metadata?.entries;
+    if (!Array.isArray(entries)) {
+      const detail = t("缺少可用的条目清单。", "A usable entry list is unavailable.");
+      const fix = t("请重新选择 ZIP 或目录。", "Select the ZIP or folder again.");
+      return skip([row("unchecked", "metadata", detail, fix)], detail, fix);
+    }
+    if (entries.length > maxEntries) {
+      const detail = t("条目数超过 " + maxEntries + " 项检查上限。", "The input exceeds the " + maxEntries + "-entry inspection limit.");
+      const fix = t("请减少文件与目录数量，重新选择提交。", "Reduce the number of files and folders, then select the submission again.");
+      return skip([row("fail", "resource-limit", detail, fix)], detail, fix);
+    }
+
+    const { paths, issues } = inspectPaths(entries, isV2, display);
+    if (issues.length) {
+      return skip(issues, t("路径异常，已跳过条目规则。", "Entry rules were skipped because some paths are ambiguous or unsafe."),
+        t("请修正列出的路径后重新选择。", "Correct the listed paths and select the submission again."));
+    }
+
+    const files = paths.filter((entry) => !entry.directory);
+    const { result: top, prefix } = checkTopLevel(rules.topLevel, paths, files, display);
+    let patternRows;
+    try {
+      patternRows = isV2 ? checkPatterns(rules, files, prefix, display) : checkRequired(rules.requiredFiles, files, prefix, display);
+    } catch (error) {
+      if (!(error instanceof GlobWorkLimit)) throw error;
+      const detail = t("通配路径匹配已达到检查资源上限。", "Glob matching reached the inspection work limit.");
+      const fix = t("请增加具体的文件名或目录前缀，或减少通配模式数量。",
+        "Use more specific filenames or directory prefixes, or reduce the number of wildcard patterns.");
+      return skip([row("fail", "resource-limit", detail, fix)], detail, fix);
+    }
+
+    const results = [
+      zip, top, ...patternRows,
+      ...checkExtensions(rules.allowedExtensions, files, display),
+      ...checkFileSizes(rules.maxFileBytes, files, display)
+    ];
+    if (isV2 || fromDirectory) {
+      results.push(row("pass", "path-safety",
+        t("已列出的路径无重复、大小写或 Unicode 冲突，也无文件与目录冲突。",
+          "The listed paths have no duplicates, case or Unicode collisions, or file and directory conflicts.")));
+    }
+    if (isV2) {
+      results.push(checkTotalSize(rules.maxTotalBytes, files, display),
+        checkFileCount(rules.maxFiles, files.length, display),
+        ...checkDepth(rules.maxDepth, paths, prefix, display));
+    }
+    return finish([...results, content]);
+  }
+
+  function checkZipSize(limit, size, { row, t, fromDirectory }) {
+    if (fromDirectory) {
+      return row("unchecked", "zip-size",
+        t("所选目录没有 ZIP 大小可供检查。", "A folder selection has no ZIP size to check."),
+        t("如需此项结论，请选择打包后的 ZIP。", "Select a packaged ZIP to check this limit."));
+    }
+    if (!validSize(size)) {
+      return row("unchecked", "zip-size", t("缺少可用的 ZIP 大小。", "The ZIP size is unavailable."),
+        t("请重新选择 ZIP。", "Select the ZIP again."));
+    }
+    const detail = t(size + " 字节，规则上限为 " + limit + " 字节。",
+      size + " bytes. The rule limit is " + limit + " bytes.");
+    return size <= limit ? row("pass", "zip-size", detail) : row("fail", "zip-size", detail,
+      t("减小 ZIP 到 " + limit + " 字节以内，再重新选择。",
+        "Reduce the ZIP to at most " + limit + " bytes and select it again."));
+  }
+
+  function skippedChecks(rules, reason, fix, display) {
+    const codes = ["top-level"];
+    const matchRows = rules.version === 2
+      ? v2PatternGroups.flatMap(([field, code]) => rules[field].map((pattern) => [code, pattern]))
+      : rules.requiredFiles.map((name) => ["required-file", name]);
+    codes.push("extension", "file-size");
+    if (rules.version === 2) codes.push("total-size", "file-count", "path-depth");
+    return [
+      ...codes.map((code) => display.row("unchecked", code, reason, fix)),
+      ...matchRows.map(([code, name]) => display.row("unchecked", code, "“" + name + "”。 " + reason, fix))
+    ];
+  }
+
+  function inspectPaths(entries, sorted, { row, t }) {
+    const paths = [];
+    const issues = [];
+    const root = new Map();
+    const encoder = new TextEncoder();
+    const fix = t("请修正源文件或目录名称，再重新选择提交。",
+      "Correct the name in the source files or folders and select the submission again.");
+    for (const entry of entries) {
+      const name = entry?.name;
+      const directory = entry?.directory;
+      const parts = pathComponents(entry, encoder);
+      if (!parts) {
+        const example = typeof name === "string"
+          ? " “" + name.slice(0, 120).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, "�")
+            + (name.length > 120 ? "…" : "") + "”"
+          : "";
+        issues.push(row("fail", "path-safety",
+          t("条目路径无效或超出支持范围" + example + "。", "An entry path is unsafe, missing or outside format limits" + example + "."), fix));
+        continue;
+      }
+      paths.push({ name, directory, size: entry.size, parts });
+    }
+    if (sorted) {
+      paths.sort((left, right) => compareText(left.name, right.name) || Number(left.directory) - Number(right.directory));
+      issues.sort((left, right) => compareText(left.detail, right.detail));
+    }
+    const seenConflicts = new Set();
+    for (const path of paths) {
+      const conflict = registerPath(root, path);
+      if (!conflict) continue;
+      const { code, existing } = conflict;
+      const subject = "“" + path.name + "”";
+      const pair = subject + " / “" + existing + "”";
+      const detail = code === "duplicate-path" ? t(subject + " 出现不止一次。", subject + " occurs more than once.")
+        : t("路径冲突 " + pair + "。", "Conflicting paths " + pair + ".");
+      if (!seenConflicts.has(detail)) {
+        seenConflicts.add(detail);
+        issues.push(row("fail", code, detail, fix));
+      }
+    }
+    return { paths, issues };
+  }
+
+  function pathComponents(entry, encoder) {
+    const name = entry?.name;
+    if (typeof name !== "string" || typeof entry.directory !== "boolean" || name.length > maxPathBytes ||
+        invalidPathCharacter.test(name) || wildcard.test(name) || encoder.encode(name).length > maxPathBytes) {
+      return null;
+    }
+    const path = entry.directory && name.endsWith("/") ? name.slice(0, -1) : name;
+    const parts = path.split("/");
+    return parts.length <= maxDepth && parts.every((part) =>
+      part && !part.endsWith(".") && !part.endsWith(" ") && !windowsDevice.test(part.split(".")[0].trimEnd()))
+      ? parts : null;
+  }
+
+  function registerPath(root, { parts, directory }) {
+    let siblings = root;
+    for (const [index, part] of parts.entries()) {
+      const final = index === parts.length - 1;
+      const isDirectory = !final || directory;
+      const key = part.toLowerCase().toUpperCase().normalize("NFC");
+      let node = siblings.get(key);
+      if (!node) {
+        node = { name: part, children: isDirectory ? new Map() : null, explicit: false };
+        siblings.set(key, node);
+      }
+      let code;
+      if (node.name !== part) code = "case-collision";
+      else if (Boolean(node.children) !== isDirectory) code = "path-collision";
+      else if (final && node.explicit) code = "duplicate-path";
+      if (code) return { code, existing: [...parts.slice(0, index), node.name].join("/") };
+      if (final) node.explicit = true;
+      siblings = node.children;
+    }
+    return null;
+  }
+
+  function checkTopLevel(policy, entries, files, { row, t, fromDirectory }) {
+    const code = "top-level";
+    if (policy === "any") {
+      return { result: row("pass", code,
+        t("允许任意目录结构。模式从所选档案或目录的根目录起算。",
+          "Any folder structure is allowed. Patterns start from the selected archive or folder root.")), prefix: "" };
+    }
+    if (policy === "root") {
+      const nested = entries.find(({ directory, parts }) => directory || parts.length > 1);
+      if (nested) {
+        const fix = fromDirectory ? t("将文件直接放入所选目录，移除子目录。", "Put files directly in the selected folder and remove subfolders.")
+          : t("将文件直接放入 ZIP 根目录，移除目录条目。", "Put files directly in the ZIP root and remove directory entries.");
+        return { result: row("fail", code, t("“" + nested.name + "” 使用了目录。",
+          "“" + nested.name + "” uses a subfolder."), fix), prefix: "" };
+      }
+      return { result: row("pass", code, t("文件直接放在所选内容的根目录。", "Files are directly in the selected root.")), prefix: "" };
+    }
+
+    const wrapperFix = t("请将所有条目放入同一个顶层子目录，再重新选择。",
+      "Put all entries in a single top-level child folder and select the submission again.");
+    const topFile = files.find(({ parts }) => parts.length === 1);
+    if (topFile) {
+      return { result: row("fail", code, t("根目录中有文件 “" + topFile.name + "”。",
+        "The root contains the file “" + topFile.name + "”."), wrapperFix), prefix: null };
+    }
+    const roots = new Set(entries.map(({ parts }) => parts[0]));
+    if (roots.size !== 1) {
+      const examples = [...roots].slice(0, 5).join(t("、", ", "));
+      const detail = roots.size === 0 ? t("没有顶层目录。", "There is no top-level folder.")
+        : t("找到 " + roots.size + " 个顶层目录（" + examples + "）。",
+          "Found " + roots.size + " top-level folders (" + examples + ").");
+      return { result: row("fail", code, detail, wrapperFix), prefix: null };
+    }
+    const [wrapper] = roots;
+    return { result: row("pass", code, t("唯一顶层目录为 “" + wrapper + "/”。",
+      "The only top-level folder is “" + wrapper + "/”.")), prefix: wrapper + "/" };
+  }
+
+  function missingWrapper(code, name, { row, t }) {
+    return row("unchecked", code,
+      t("无法确定 “" + name + "” 使用的顶层目录。", "The top-level folder for “" + name + "” is ambiguous."),
+      t("修正顶层目录后重新选择。", "Correct the top-level folder and select the submission again."));
+  }
+
+  function checkRequired(requiredFiles, files, prefix, display) {
+    const { row, t } = display;
+    const code = "required-file";
+    if (prefix === null) return requiredFiles.map((name) => missingWrapper(code, name, display));
+    const names = new Set(files.map(({ name }) => name));
+    return requiredFiles.map((name) => {
+      const path = prefix + name;
+      if (names.has(path)) {
+        return row("pass", code, t("已找到 “" + path + "”。", "Found “" + path + "”."));
+      }
+      return row("fail", code, t("缺少 “" + path + "”。", "Missing “" + path + "”."),
+        t("加入 “" + path + "”，核对完整路径、文件名及大小写。",
+          "Add “" + path + "” and verify the full path, filename and case."));
+    });
+  }
+
+  function checkPatterns(rules, files, prefix, display) {
+    if (prefix === null) {
+      return v2PatternGroups.flatMap(([field, code]) => rules[field].map((pattern) => missingWrapper(code, pattern, display)));
+    }
+    const names = new Set(files.map(({ name }) => name));
+    const hasGlob = v2PatternGroups.some(([field]) => rules[field].some((pattern) => wildcard.test(pattern)));
+    const relative = hasGlob ? files.map(({ name, parts }) => ({
+      name, parts: parts.slice(prefix ? 1 : 0).map((text) => ({ text }))
+    })) : [];
+    let steps = 0;
+    function spend() {
+      if (++steps > maxGlobSteps) throw new GlobWorkLimit();
+    }
+    return v2PatternGroups.flatMap(([field, code]) => [...rules[field]].sort(compareText).map((pattern) => {
+      const target = prefix + pattern;
+      if (!wildcard.test(pattern)) return patternRow(code, target, names.has(target) ? [target] : [], display);
+      const compiled = pattern.split("/").map((text) =>
+        text === "**" ? null : { text, tokens: wildcard.test(text) ? Array.from(text) : null });
+      const matches = relative.filter(({ parts }) => matchPath(compiled, parts, spend)).map(({ name }) => name);
+      return patternRow(code, target, matches, display);
+    }));
+  }
+
+  // Always advance or consume a component with the most recent globstar.
+  // Segment wildcards use the same technique and share the deterministic work limit.
+  function matchPath(pattern, path, spend) {
+    let part = 0;
+    let item = 0;
+    let globstar = -1;
+    let consumed = 0;
+    while (item < path.length) {
+      spend();
+      const component = pattern[part];
+      if (component === null) {
+        if (part === pattern.length - 1) return true;
+        globstar = part++;
+        consumed = item;
+      } else if (component && matchComponent(component, path[item], spend)) {
+        part++;
+        item++;
+      } else if (globstar >= 0) {
+        part = globstar + 1;
+        item = ++consumed;
+      } else {
+        return false;
+      }
+    }
+    while (pattern[part] === null) part++;
+    return part === pattern.length;
+  }
+
+  function matchComponent({ text, tokens }, component, spend) {
+    if (!tokens) return text === component.text;
+    if (text === "*") return true;
+    const chars = component.chars ??= Array.from(component.text);
+    let token = 0;
+    let char = 0;
+    let star = -1;
+    let consumed = 0;
+    while (char < chars.length) {
+      spend();
+      if (tokens[token] === "?" || tokens[token] === chars[char]) {
+        token++;
+        char++;
+      } else if (tokens[token] === "*") {
+        star = token++;
+        consumed = char;
+      } else if (star >= 0) {
+        token = star + 1;
+        char = ++consumed;
+      } else {
+        return false;
+      }
+    }
+    while (tokens[token] === "*") token++;
+    return token === tokens.length;
+  }
+
+  function patternRow(code, pattern, matches, { row, t }) {
+    if (!matches.length) {
+      if (code === "required-pattern") {
+        return row("fail", code, t("缺少匹配 “" + pattern + "” 的文件。", "No file matches “" + pattern + "”."),
+          t("加入符合 “" + pattern + "” 的文件，核对路径及大小写。",
+            "Add a file that matches “" + pattern + "” and check its path and case."));
+      }
+      return row("pass", code, t("没有文件匹配 “" + pattern + "”。", "No file matches “" + pattern + "”."));
+    }
+    const examples = matches.slice(0, 3).map((name) => "“" + name + "”").join(t("、", ", "));
+    const detail = t(matches.length + " 个文件匹配 “" + pattern + "”。示例为 " + examples + "。",
+      matches.length + " file(s) match “" + pattern + "”. Examples include " + examples + ".");
+    return code === "forbidden-pattern" ? row("fail", code, detail,
+      t("从提交中移除匹配 “" + pattern + "” 的文件。", "Remove files matching “" + pattern + "” from the submission."))
+      : row("pass", code, detail);
+  }
+
+  function extensionFor(name) {
+    const base = name.slice(name.lastIndexOf("/") + 1);
+    const dot = base.lastIndexOf(".");
+    return dot > 0 && dot < base.length - 1 ? base.slice(dot).toLowerCase() : "";
+  }
+
+  function checkExtensions(allowedExtensions, files, { row, t }) {
+    const allowed = new Set(allowedExtensions.map((extension) => extension.toLowerCase()));
+    const invalid = files.filter(({ name }) => !allowed.has(extensionFor(name)));
+    const display = allowedExtensions.slice(0, 6).join(t("、", ", "));
+    const description = allowedExtensions.length <= 6 ? display
+      : t(display + " 等 " + allowedExtensions.length + " 项", display + " among " + allowedExtensions.length + " suffixes");
+    if (!invalid.length) {
+      return [row("pass", "extension", t(files.length + " 个文件符合允许的扩展名（" + description + "）。",
+        files.length + " file(s) have allowed extensions (" + description + ")."))];
+    }
+    return invalid.map(({ name }) => row("fail", "extension",
+      t("“" + name + "” 的扩展名不在允许列表中。", "“" + name + "” has an extension outside the allowed list."),
+      t("替换或移除该文件。允许的扩展名为 " + description + "。",
+        "Replace or remove the file. The allowed extensions include " + description + ".")));
+  }
+
+  function validSize(size) {
+    return Number.isSafeInteger(size) && size >= 0;
+  }
+
+  function checkFileSizes(limit, files, { row, t, fromDirectory }) {
+    const source = fromDirectory ? t("浏览器报告的", "browser-reported ") : t("ZIP 声明的", "ZIP-declared ");
+    const issues = [];
+    for (const { name, size } of files) {
+      if (!validSize(size)) {
+        issues.push(row("unchecked", "file-size",
+          t("“" + name + "” 缺少可用的文件大小。", "The size of “" + name + "” is unavailable."),
+          t("请重新选择可读取的文件。", "Select a readable submission again.")));
+      } else if (size > limit) {
+        issues.push(row("fail", "file-size",
+          t("“" + name + "” " + source + "大小为 " + size + " 字节，规则上限为 " + limit + " 字节。",
+            "“" + name + "” has a " + source + "size of " + size + " bytes. The rule limit is " + limit + " bytes."),
+          t("请将该文件减小到 " + limit + " 字节以内，再重新选择。",
+            "Reduce this file to at most " + limit + " bytes and select the submission again.")));
+      }
+    }
+    return issues.length ? issues : [row("pass", "file-size",
+      t(files.length + " 个文件" + source + "大小均在 " + limit + " 字节以内。",
+        files.length + " file(s) have " + source + "sizes within " + limit + " bytes."))];
+  }
+
+  function checkTotalSize(limit, files, { row, t, fromDirectory }) {
+    let total = 0n;
+    let unknown = 0;
+    for (const { size } of files) {
+      if (validSize(size)) total += BigInt(size);
+      else unknown++;
+    }
+    const source = fromDirectory ? t("浏览器报告的", "browser-reported ") : t("ZIP 声明的", "ZIP-declared ");
+    if (total > BigInt(limit)) {
+      const qualifier = unknown ? t("已知文件的", "known ") : "";
+      return row("fail", "total-size",
+        t(qualifier + source + "总大小为 " + total + " 字节，规则上限为 " + limit + " 字节。",
+          "The " + qualifier + source + "total is " + total + " bytes. The rule limit is " + limit + " bytes."),
+        t("请移除多余文件或减小文件，总大小不得超过 " + limit + " 字节。",
+          "Remove extra files or reduce file sizes to a combined total of at most " + limit + " bytes."));
+    }
+    if (unknown) {
+      return row("unchecked", "total-size",
+        t("有 " + unknown + " 个文件缺少可用大小，无法核对总大小。",
+          unknown + " file(s) have unknown sizes. The total could not be checked."),
+        t("请重新选择可读取的文件。", "Select a readable submission again."));
+    }
+    return row("pass", "total-size",
+      t(source + "总大小为 " + total + " 字节，规则上限为 " + limit + " 字节。",
+        "The " + source + "total is " + total + " bytes. The rule limit is " + limit + " bytes."));
+  }
+
+  function checkFileCount(limit, count, { row, t }) {
+    const detail = t("共 " + count + " 个文件，规则上限为 " + limit + " 个。",
+      count + " file(s). The rule limit is " + limit + ".");
+    return count <= limit ? row("pass", "file-count", detail) : row("fail", "file-count", detail,
+      t("请移除多余文件，保留最多 " + limit + " 个文件。",
+        "Remove extra files and keep at most " + limit + " files."));
+  }
+
+  function checkDepth(limit, entries, prefix, { row, t }) {
+    if (prefix === null) {
+      return [row("unchecked", "path-depth",
+        t("无法确定起算路径深度的顶层目录。", "The top-level folder used to count path depth is ambiguous."),
+        t("请修正顶层目录后重新选择。", "Correct the top-level folder and select the submission again."))];
+    }
+    const issues = [];
+    let deepest = 0;
+    for (const { name, parts } of entries) {
+      const depth = parts.length - (prefix ? 1 : 0);
+      deepest = Math.max(deepest, depth);
+      if (depth > limit) {
+        issues.push(row("fail", "path-depth", t("“" + name + "” 有 " + depth + " 个路径片段，规则上限为 " + limit + "。",
+          "“" + name + "” has " + depth + " path components. The rule limit is " + limit + "."),
+          t("请将条目移到更浅的目录。", "Move this entry to a shallower folder.")));
+      }
+    }
+    return issues.length ? issues : [row("pass", "path-depth",
+      t("最深路径有 " + deepest + " 个片段，规则上限为 " + limit + "。",
+        "The deepest path has " + deepest + " components. The rule limit is " + limit + "."))];
+  }
+
+  function contentRow({ row, t, fromDirectory }) {
+    return row("unchecked", "content-integrity", fromDirectory
+      ? t("检查仅使用浏览器提供的文件名和大小。空目录、浏览器未列出的文件及文件内容未检查。",
+        "Checks use browser-reported filenames and sizes. Empty directories, files omitted by the browser and file contents remain unchecked.")
+      : t("检查仅使用 ZIP 目录和元数据。文件内容、实际解压后的大小和 CRC 均未检查。",
+        "Checks use ZIP directory records and metadata. File contents, actual decompressed sizes and CRC remain unchecked."));
+  }
+
+  const api = { template, presets, validateRules, evaluate };
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.SubmitRules = api;
+  }
+}(globalThis));
+</script>
+  <script>
+(function () {
+  'use strict';
+
+  const zip = typeof module === 'object' && module.exports ? require('./zip.js') : globalThis.SubmitZip;
+  const { LIMITS, registerPath } = zip;
+  const PROGRESS_INTERVAL = 64;
+  const encoder = new TextEncoder();
+  const MESSAGES = {
+    cancelled: ['文件夹检查已取消。', 'The folder check was cancelled.'],
+    empty: ['未找到可检查的文件。请用文件夹选择器选择非空文件夹。',
+      'No files were available. Use the folder picker to select a non-empty folder.'],
+    unreadable: ['浏览器无法读取所选文件夹的元数据。请重新选择文件夹。',
+      'The browser could not read the selected folder metadata. Select the folder again.'],
+    missingPath: ['浏览器未报告相对路径。请用文件夹选择器重新选择，或检查 ZIP。',
+      'The browser did not report a relative path. Use the folder picker or check a ZIP.'],
+    rootMismatch: ['文件来自不同的根文件夹。请重新选择一个文件夹。',
+      'The files come from different root folders. Select a single folder.'],
+    nameMismatch: ['文件名与浏览器提供的路径不一致。请重新选择文件夹。',
+      'A filename disagrees with its reported path. Select the folder again.'],
+    entryLimit: ['所选文件夹超过 1000 个文件的安全上限。请减少文件数量。',
+      'The selection exceeds the 1000-file safety limit. Select fewer files.'],
+    nameTooLong: ['所选文件夹名称或相对路径超过 1024 字节。请缩短路径。',
+      'The folder name or a relative path exceeds 1024 bytes. Shorten the path.'],
+    pathDepth: ['文件夹相对路径超过 64 层。请减少嵌套层数。',
+      'A folder-relative path exceeds 64 levels. Use fewer nested folders.'],
+    unsafePath: ['所选文件夹的路径不安全。请修正原名称后重新选择。',
+      'The selected folder contains an unsafe path. Correct the original name and select it again.'],
+    pathCollision: ['所选文件夹的路径重复或冲突。请修正原名称后重新选择。',
+      'The selected folder contains duplicate or conflicting paths. Correct the names and select it again.'],
+    invalidSize: ['无法获得准确的文件大小。请确认原文件可访问并重新选择。',
+      'An exact file size is unavailable. Check that the file is accessible and select the folder again.'],
+    totalSize: ['无法准确表示文件夹的总大小。请缩小选择范围。',
+      'The total folder size cannot be represented exactly. Select a smaller folder.'],
+  };
+
+  function errorFor(lang) {
+    const language = lang === 'en' ? 1 : 0;
+    return (code) => new Error(MESSAGES[code][language]);
+  }
+
+  function checkAbort(signal, error) {
+    if (signal?.aborted) {
+      throw new DOMException(error('cancelled').message, 'AbortError');
+    }
+  }
+
+  function selectionLength(fileList, error) {
+    let count;
+    try {
+      count = fileList?.length;
+    } catch {
+      throw error('unreadable');
+    }
+    if (!Number.isSafeInteger(count) || count < 0) throw error('unreadable');
+    if (count === 0) throw error('empty');
+    if (count > LIMITS.maxEntries) throw error('entryLimit');
+    return count;
+  }
+
+  function fileMetadata(fileList, index, error) {
+    try {
+      const file = fileList[index];
+      return { path: file.webkitRelativePath, name: file.name, size: file.size };
+    } catch {
+      throw error('unreadable');
+    }
+  }
+
+  function relativePath(path, filename, error) {
+    if (typeof path !== 'string' || !path) throw error('missingPath');
+    // Bound work even if a browser supplies an unusually long path.
+    if (path.length > 2 * LIMITS.maxNameBytes + 1) throw error('nameTooLong');
+    const prefixEnd = path.indexOf('/');
+    if (prefixEnd === -1) throw error('missingPath');
+    if (prefixEnd === 0 || path.endsWith('/')) throw error('unsafePath');
+    const root = path.slice(0, prefixEnd);
+    const name = path.slice(prefixEnd + 1);
+    if (encoder.encode(root).length > LIMITS.maxNameBytes || encoder.encode(name).length > LIMITS.maxNameBytes) {
+      throw error('nameTooLong');
+    }
+    if (name.slice(name.lastIndexOf('/') + 1) !== filename) throw error('nameMismatch');
+    return { root, name };
+  }
+
+  async function readDirectory(fileList, signal, onProgress, lang = 'zh-CN') {
+    const error = errorFor(lang);
+    checkAbort(signal, error);
+
+    const count = selectionLength(fileList, error);
+    const entries = [];
+    const paths = new Map();
+    let rootName = null;
+    let totalSize = 0;
+    onProgress?.({ done: 0, total: count });
+
+    // A picker reports files with a shared prefix. Use the selected folder as the submission root.
+    for (let index = 0; index < count; index += 1) {
+      checkAbort(signal, error);
+      const { path, name: filename, size } = fileMetadata(fileList, index, error);
+      const { root, name } = relativePath(path, filename, error);
+      if (rootName === null) {
+        registerPath(new Map(), root, false, error);
+        rootName = root;
+      } else if (rootName !== root) {
+        throw error('rootMismatch');
+      }
+      registerPath(paths, name, false, error);
+      if (!Number.isSafeInteger(size) || size < 0) throw error('invalidSize');
+      totalSize += size;
+      if (!Number.isSafeInteger(totalSize)) throw error('totalSize');
+
+      entries.push({ name, size, directory: false, compressedSize: null });
+      const done = index + 1;
+      if (done % PROGRESS_INTERVAL === 0 || done === count) {
+        onProgress?.({ done, total: count });
+        if (done < count) await new Promise((resume) => setTimeout(resume, 0));
+      }
+    }
+    checkAbort(signal, error);
+    return { source: 'directory', rootName, archiveSize: null, entries };
+  }
+
+  const api = Object.freeze({ readDirectory });
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    globalThis.SubmitFiles = api;
+  }
+})();
+</script>
+  <script>
+(function () {
+  'use strict';
+
+  const APP_VERSION = '1.0.0';
+  const SCHEMA_VERSION = 1;
+  const COPY = {
+    'zh-CN': {
+      title: '本地检查回执',
+      result: '结果',
+      time: '检查时间（UTC）',
+      source: '来源',
+      folder: '所选文件夹',
+      archiveBytes: 'ZIP 文件字节数',
+      entryCount: '条目数',
+      fileCount: '文件数',
+      fileBytes: '文件字节数合计',
+      unavailable: '未获得',
+      zipDeclared: 'ZIP 声明值',
+      browserReported: '浏览器提供的值',
+      findings: '检查明细',
+      fix: '修复',
+      rules: '已应用的规则（JSON）',
+      scope: '检查范围',
+      incomplete: '当前检查缺少生成完整回执所需的信息。请重新检查。',
+      states: { pass: '通过（仅元数据）', fail: '失败', partial: '部分检查' },
+      statuses: { pass: '通过', fail: '失败', unchecked: '未检查' },
+      zipLimits: ['成员大小来自 ZIP 头的声明值。实际解压大小、CRC 和文件内容均未检查。'],
+      folderLimits: [
+        '文件大小来自浏览器提供的文件。文件内容和未列出文件的可读性均未检查。',
+        '浏览器可能省略空文件夹或无法访问的文件。选择文件夹时没有 ZIP 大小或压缩信息。',
+      ],
+      fingerprint: '回执记录一次本地检查，未生成文件指纹。',
+    },
+    en: {
+      title: 'Local validation receipt',
+      result: 'Result',
+      time: 'Checked at (UTC)',
+      source: 'Source',
+      folder: 'Selected folder',
+      archiveBytes: 'ZIP file bytes',
+      entryCount: 'Entries',
+      fileCount: 'Files',
+      fileBytes: 'Total file bytes',
+      unavailable: 'Unavailable',
+      zipDeclared: 'declared by ZIP headers',
+      browserReported: 'reported by the browser',
+      findings: 'Checks',
+      fix: 'Fix',
+      rules: 'Applied rules (JSON)',
+      scope: 'Scope',
+      incomplete: 'This result is missing information needed for a complete receipt. Run the check again.',
+      states: { pass: 'Passed (metadata only)', fail: 'Failed', partial: 'Partial check' },
+      statuses: { pass: 'Passed', fail: 'Failed', unchecked: 'Unchecked' },
+      zipLimits: ['ZIP member sizes are claims in the archive headers. Decompressed size, CRC and file contents remain unchecked.'],
+      folderLimits: [
+        'File sizes come from browser-reported files. File contents and the readability of unlisted files remain unchecked.',
+        'Browsers may omit empty folders or inaccessible files. ZIP size and compression are unavailable for a folder.',
+      ],
+      fingerprint: 'The receipt summarizes one local check and includes no file fingerprint.',
+    },
+  };
+
+  function languageKey(language) {
+    return language === 'en' ? 'en' : 'zh-CN';
+  }
+
+  function oneLine(value) {
+    return value.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ').trim();
+  }
+
+  function basename(path) {
+    if (typeof path !== 'string') return null;
+    const separator = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+    return oneLine(path.slice(separator + 1).replace(/^[a-z]:/i, '')).slice(0, 1024) || null;
+  }
+
+  function copyRules(rules, incomplete) {
+    if (!rules || Array.isArray(rules) || ![1, 2].includes(rules.version)) throw incomplete();
+    try {
+      return JSON.parse(JSON.stringify(rules));
+    } catch {
+      throw incomplete();
+    }
+  }
+
+  function copyChecks(rows, incomplete) {
+    if (!Array.isArray(rows) || rows.length === 0) throw incomplete();
+    return rows.map((row) => {
+      const { code, status, title } = row || {};
+      const detail = row?.detail ?? '';
+      const fix = row?.fix ?? '';
+      if (typeof code !== 'string' || !code || typeof title !== 'string' || !title
+        || typeof detail !== 'string' || typeof fix !== 'string'
+        || !['pass', 'fail', 'unchecked'].includes(status)) {
+        throw incomplete();
+      }
+      if ((code === 'content-integrity' && status !== 'unchecked')
+        || (['metadata', 'resource-limit'].includes(code) && status !== 'pass')) {
+        throw incomplete();
+      }
+      return { code, status, title, detail, fix };
+    });
+  }
+
+  function resultState(checks, kind) {
+    if (checks.some(({ status }) => status === 'fail')) return 'fail';
+    if (kind === 'directory' || !checks.some(({ status }) => status === 'pass')
+      || checks.some(({ code, status }) => status === 'unchecked' && code !== 'content-integrity')) {
+      return 'partial';
+    }
+    return 'pass';
+  }
+
+  function sourceDetails(metadata, sourceName, incomplete) {
+    const kind = metadata?.source ?? 'zip';
+    const { archiveSize, entries } = metadata || {};
+    if (!Array.isArray(entries) || !['zip', 'directory'].includes(kind)) throw incomplete();
+    if (kind === 'zip' && (!Number.isSafeInteger(archiveSize) || archiveSize < 22)) throw incomplete();
+    if (kind === 'directory' && (archiveSize !== null || entries.length === 0)) throw incomplete();
+
+    let totalFileSize = 0;
+    let fileCount = 0;
+    for (const entry of entries) {
+      const { size, directory } = entry || {};
+      if (!Number.isSafeInteger(size) || size < 0 || typeof directory !== 'boolean') throw incomplete();
+      if (directory) {
+        if (size !== 0 || kind === 'directory') throw incomplete();
+        continue;
+      }
+      totalFileSize += size;
+      if (!Number.isSafeInteger(totalFileSize)) throw incomplete();
+      fileCount += 1;
+    }
+    return {
+      kind,
+      name: basename(kind === 'directory' ? metadata.rootName ?? sourceName : sourceName),
+      archiveSize,
+      entryCount: entries.length,
+      fileCount,
+      totalFileSize,
+      sizeBasis: kind === 'zip' ? 'zip-declared' : 'browser-reported',
+    };
+  }
+
+  function create({ rules, metadata, rows, state, sourceName, language, checkedAt }) {
+    const key = languageKey(language);
+    const text = COPY[key];
+    const incomplete = () => new Error(text.incomplete);
+    const source = sourceDetails(metadata, sourceName, incomplete);
+    const checks = copyChecks(rows, incomplete);
+    if (state !== resultState(checks, source.kind)) throw incomplete();
+    if (checkedAt !== undefined && (typeof checkedAt !== 'string'
+      || new Date(checkedAt).toJSON() !== checkedAt)) {
+      throw incomplete();
+    }
+
+    const limits = source.kind === 'zip' ? text.zipLimits : text.folderLimits;
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      appVersion: APP_VERSION,
+      scope: 'metadata-only',
+      language: key,
+      ...(checkedAt === undefined ? {} : { checkedAt }),
+      state,
+      source,
+      rules: copyRules(rules, incomplete),
+      checks,
+      limitations: [...limits, text.fingerprint],
+    };
+  }
+
+  function toText(receipt) {
+    const { source } = receipt;
+    const text = COPY[languageKey(receipt.language)];
+    const numbers = new Intl.NumberFormat(receipt.language);
+    const type = source.kind === 'zip' ? 'ZIP' : text.folder;
+    const basis = source.sizeBasis === 'zip-declared' ? text.zipDeclared : text.browserReported;
+    const lines = [
+      'SubmitCheck v' + receipt.appVersion,
+      text.title,
+      '',
+      text.result + '  ' + text.states[receipt.state],
+    ];
+    if (receipt.checkedAt) lines.push(text.time + '  ' + receipt.checkedAt);
+    lines.push(
+      text.source + '  ' + type + (source.name ? ' · ' + source.name : ''),
+      text.archiveBytes + '  ' + (source.archiveSize === null ? text.unavailable : numbers.format(source.archiveSize)),
+      text.entryCount + '  ' + numbers.format(source.entryCount),
+      text.fileCount + '  ' + numbers.format(source.fileCount),
+      text.fileBytes + '  ' + numbers.format(source.totalFileSize) + ' (' + basis + ')',
+      '',
+      text.findings,
+    );
+    for (const check of receipt.checks) {
+      lines.push('[' + text.statuses[check.status] + '] ' + oneLine(check.title));
+      if (check.detail) lines.push('  ' + oneLine(check.detail));
+      if (check.fix) lines.push('  ' + text.fix + '  ' + oneLine(check.fix));
+    }
+    lines.push('', text.rules, JSON.stringify(receipt.rules, null, 2), '', text.scope);
+    for (const item of receipt.limitations) {
+      lines.push('- ' + item);
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  const api = Object.freeze({ create, toText });
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    globalThis.SubmitReceipt = api;
+  }
+})();
+</script>
+  <script>
+(() => {
+  'use strict';
+
+  globalThis.SubmitCopy = {
+    'zh-CN': {
+      title: 'SubmitCheck · 提交包自检',
+      skip: '跳到文件选择',
+      editorLink: '创建规则',
+      language: '页面语言',
+      heading: '提交前，先自检',
+      intro: '载入教师或队长提供的规则，再选择提交包。SubmitCheck 会逐项核对文件名、扩展名、大小和目录结构。',
+      privacyTitle: '文件只在本机处理',
+      privacyBody: '仅检查文件列表和元数据。ZIP 成员大小采用档案声明值。文件内容、实际解压大小和 CRC 均未验证。',
+      workspace: '选择检查文件',
+      rulesHeading: '检查规则',
+      rulesHelp: '拖入 JSON 规则，或通过下方的规则编辑器创建。',
+      rulesNone: '尚未选择 JSON',
+      rulesChoose: '选择规则文件',
+      rulesReplace: '更换规则文件',
+      zipHeading: '提交文件',
+      zipHelp: '拖入准备提交的 ZIP，或选取本地文件。',
+      zipNone: '尚未选择 ZIP 或文件夹',
+      zipChoose: '选择 ZIP 文件',
+      zipReplace: '更换 ZIP 文件',
+      chooseFolder: '检查文件夹',
+      folderPicker: '文件夹请用选择器。设备无法选取时，请改用 ZIP。',
+      folderUnavailable: '此浏览器不支持文件夹选择，请使用 ZIP。',
+      folderDrop: '使用“检查文件夹”选择目录，或将文件夹打包成 ZIP。',
+      oneZip: '一次只能检查一个 ZIP。请重新选择。',
+      oneRules: '一次只能载入一个 JSON 规则文件。请重新选择。',
+      folderEmpty: '浏览器没有列出此文件夹中的任何文件。请选择包含文件的文件夹，或使用 ZIP。',
+      folderTooMany: limit => '选择的文件夹超过 ' + limit + ' 个文件的读取上限。请减少文件后重试。',
+      folderName: '已选择文件夹',
+      reportHeading: '检查结果',
+      clear: '清空选择',
+      waiting: '等待文件',
+      waitingDetail: '规则和提交文件就绪后会自动开始检查。',
+      waitingRules: '等待检查规则',
+      waitingRulesDetail: '载入本次提交的 JSON，或在规则编辑器中创建。',
+      waitingSubmission: '等待提交文件',
+      waitingSubmissionDetail: '规则已载入。请选择准备提交的 ZIP 或文件夹。',
+      openingRules: '正在读取规则',
+      openingRulesDetail: '正在本机读取 JSON。',
+      scanning: '正在检查',
+      scanningZip: '正在本机读取 ZIP 目录。',
+      scanningDirectory: '正在核对浏览器提供的文件列表。',
+      progress: '读取进度',
+      progressCount: (done, total) => done + ' / ' + total,
+      cancel: '取消检查',
+      retry: '重新检查',
+      cancelled: '检查已取消',
+      cancelledDetail: '本次未生成结果。可重新检查或更换文件。',
+      pass: '通过',
+      fail: '失败',
+      unchecked: '未检查',
+      passed: '元数据检查通过',
+      passedDetail: '适用于 ZIP 元数据的规则均已通过。内容与完整性仍未检查。',
+      failed: '需要修改',
+      failedDetail: count => '有 ' + count + ' 项未符合规则。请按下方提示调整后再检查。',
+      partial: '检查未全部完成',
+      partialDirectory: '只核对了浏览器提供的文件与元数据。可能缺少空目录或未列出的文件，ZIP 大小也无法检查。',
+      partialZip: '部分规则缺少可核实的元数据，请查看未检查项。',
+      error: '无法完成检查',
+      checkTitle: '提交规则核对',
+      checkUnavailable: '本次未生成有效检查结果。',
+      fixZip: '请按错误提示修正并重新打包 ZIP。',
+      fixDirectory: '请重新选取可读取的文件夹，或使用 ZIP。',
+      fixRules: '请修正规则或重新选择 JSON。',
+      readError: '文件读取失败，请重新选择。',
+      invalidJson: '需要有效的 UTF-8 JSON。请核对编码、引号及逗号。',
+      ruleTooBig: '规则超过 64 KiB，请缩小规则内容。',
+      zipTooBig: limit => 'ZIP 超过 ' + limit + ' MiB 的读取上限。请缩小后重新选择。',
+      resultList: '逐项检查结果',
+      showMore: '显示更多检查项',
+      visibleCount: (shown, total) => '已显示 ' + shown + ' / ' + total + ' 项。',
+      receiptHeading: '检查回执',
+      receiptText: '下载文字回执',
+      receiptJson: '下载 JSON 回执',
+      receiptReady: '回执记录规则与检查结果，可能包含文件名。',
+      receiptSkipped: '部分规则缺少可核实的元数据，本次无法生成回执。',
+      receiptFailed: '未能生成回执。请重新选择规则或提交文件后再试。',
+      editorHeading: '规则编辑器',
+      editorIntro: '从预设开始，按提交要求调整后应用。导出 JSON 即可分发给提交者。',
+      presetLabel: '规则预设',
+      coursework: '课程作业',
+      competition: '竞赛提交',
+      portfolio: '作品集',
+      applyPreset: '应用预设',
+      exportRules: '导出已应用规则',
+      version1: '正在使用 v1。请使用高级 JSON 编辑器修改，或应用预设新建 v2 规则。',
+      version2: '正在使用 v2。表单和高级 JSON 编辑器均可修改规则。',
+      newDraft: '下方是 v2 规则草稿。应用之前不会用于检查。',
+      patternHelp: '每行一个相对路径或模式。* 匹配同一层中的零个或多个字符，? 匹配一个字符。整段 ** 可跨目录层级。',
+      requiredPatterns: '必需模式',
+      optionalPatterns: '可选模式',
+      forbiddenPatterns: '禁止模式',
+      allowedExtensions: '允许的扩展名',
+      suffixHelp: '每行一个扩展名，包含开头的点，例如 .pdf。扩展名匹配忽略大小写。',
+      maxFileBytes: '单文件上限（字节）',
+      maxZipBytes: '整个 ZIP 上限（字节）',
+      maxTotalBytes: '文件大小合计上限（字节）',
+      maxFiles: '文件数量上限',
+      maxDepth: '路径深度上限',
+      topLevel: '顶层目录',
+      root: '文件直接在根目录',
+      singleFolder: '一个顶层文件夹',
+      anyFolder: '允许任意目录',
+      applyForm: '应用表单',
+      advanced: '高级 JSON 编辑器',
+      jsonHelp: '支持 v1 和 v2。采用 UTF-8，规则文件上限为 64 KiB。',
+      jsonLabel: '规则 JSON',
+      applyJson: '应用 JSON',
+      revertDraft: '舍弃草稿',
+      editedRules: '本机编辑的规则',
+      draftWaiting: '等待应用规则',
+      draftPending: '规则草稿有更改。请应用或舍弃草稿后再检查。',
+      lockedForm: '请先应用或舍弃 JSON 草稿，再编辑表单。',
+      lockedJson: '请先应用或舍弃表单草稿，再编辑 JSON。',
+      applied: '规则已应用。',
+      legacyTemplate: '下载原版 v1 JSON 模板',
+    },
+    en: {
+      title: 'SubmitCheck · Submission checker',
+      skip: 'Skip to file selection',
+      editorLink: 'Create rules',
+      language: 'Page language',
+      heading: 'Check before you submit.',
+      intro: 'Load the rules from your teacher or team lead, then choose your submission. SubmitCheck checks file names, extensions, sizes and folder layout.',
+      privacyTitle: 'Files stay on this device',
+      privacyBody: 'Checks use file listings and metadata. ZIP member sizes come from archive claims. Contents, actual decompressed sizes and CRC are unverified.',
+      workspace: 'Choose files to check',
+      rulesHeading: 'Rules',
+      rulesHelp: 'Drop a rules JSON file here, or create one in the editor below.',
+      rulesNone: 'No JSON selected',
+      rulesChoose: 'Choose rules file',
+      rulesReplace: 'Replace rules file',
+      zipHeading: 'Submission',
+      zipHelp: 'Drop the ZIP you plan to submit, or choose a local file.',
+      zipNone: 'No ZIP or folder selected',
+      zipChoose: 'Choose ZIP file',
+      zipReplace: 'Replace ZIP file',
+      chooseFolder: 'Check folder',
+      folderPicker: 'Use the picker for folders. If your device cannot select a folder, use a ZIP.',
+      folderUnavailable: 'This browser cannot select a folder. Use a ZIP.',
+      folderDrop: 'Use the folder picker to check a folder, or package it as a ZIP.',
+      oneZip: 'Choose one ZIP at a time.',
+      oneRules: 'Choose one rules JSON file at a time.',
+      folderEmpty: 'The browser listed no files in this folder. Choose a folder with files, or use a ZIP.',
+      folderTooMany: limit => 'The selected folder exceeds the ' + limit + '-file reading limit. Remove files and try again.',
+      folderName: 'Selected folder',
+      reportHeading: 'Check results',
+      clear: 'Clear selection',
+      waiting: 'Waiting for files',
+      waitingDetail: 'The check starts when rules and a submission are ready.',
+      waitingRules: 'Waiting for rules',
+      waitingRulesDetail: 'Load the rules JSON for this submission, or create one in the rules editor.',
+      waitingSubmission: 'Waiting for a submission',
+      waitingSubmissionDetail: 'Rules loaded. Choose the ZIP or folder you plan to submit.',
+      openingRules: 'Reading rules',
+      openingRulesDetail: 'Reading the JSON on this device.',
+      scanning: 'Checking',
+      scanningZip: 'Reading the ZIP directory on this device.',
+      scanningDirectory: 'Checking the file list provided by the browser.',
+      progress: 'Reading progress',
+      progressCount: (done, total) => done + ' / ' + total,
+      cancel: 'Cancel check',
+      retry: 'Check again',
+      cancelled: 'Check cancelled',
+      cancelledDetail: 'No result was generated. Check again or replace the files.',
+      pass: 'Pass',
+      fail: 'Fail',
+      unchecked: 'Unchecked',
+      passed: 'Metadata checks passed',
+      passedDetail: 'All applicable ZIP metadata rules passed. Contents and integrity remain unchecked.',
+      failed: 'Changes needed',
+      failedDetail: count => count === 1
+        ? '1 check failed. Review the fix below and check again.'
+        : count + ' checks failed. Review the fixes below and check again.',
+      partial: 'Some checks are incomplete',
+      partialDirectory: 'Only files and metadata provided by the browser were checked. Empty or omitted items and ZIP size are unverified.',
+      partialZip: 'Some rules need verifiable metadata. Review the unchecked items below.',
+      error: 'Unable to finish the check',
+      checkTitle: 'Submission check',
+      checkUnavailable: 'No valid result was generated.',
+      fixZip: 'Follow the error guidance and create a new ZIP.',
+      fixDirectory: 'Choose a readable folder again, or use a ZIP.',
+      fixRules: 'Fix the rules or choose another JSON file.',
+      readError: 'The file could not be read. Choose it again.',
+      invalidJson: 'Enter valid UTF-8 JSON. Check encoding, quotation marks and commas.',
+      ruleTooBig: 'Rules exceed 64 KiB. Reduce the size of the rules JSON.',
+      zipTooBig: limit => 'The ZIP exceeds the ' + limit + ' MiB reading limit. Make the ZIP smaller and choose it again.',
+      resultList: 'Individual check results',
+      showMore: 'Show more checks',
+      visibleCount: (shown, total) => 'Showing ' + shown + ' of ' + total + ' checks.',
+      receiptHeading: 'Validation receipt',
+      receiptText: 'Download text receipt',
+      receiptJson: 'Download JSON receipt',
+      receiptReady: 'The receipt contains the rules and results and may include file names.',
+      receiptSkipped: 'Some rules lack verifiable metadata. A receipt is unavailable for this check.',
+      receiptFailed: 'The receipt could not be generated. Select the rules or submission again to retry.',
+      editorHeading: 'Rules editor',
+      editorIntro: 'Start from a preset, adjust it for your submission, then apply it. Export the JSON to share the rules with submitters.',
+      presetLabel: 'Rules preset',
+      coursework: 'Coursework',
+      competition: 'Competition',
+      portfolio: 'Portfolio',
+      applyPreset: 'Apply preset',
+      exportRules: 'Export applied rules',
+      version1: 'Version 1 is active. Edit it in advanced JSON or apply a preset to create version 2 rules.',
+      version2: 'Version 2 is active. Edit the form or the advanced JSON.',
+      newDraft: 'The form starts with a version 2 draft. Apply it to use it for checks.',
+      patternHelp: 'Enter one relative path or pattern per line. * matches zero or more characters in one segment, and ? matches one character. A complete ** segment can span folders.',
+      requiredPatterns: 'Required patterns',
+      optionalPatterns: 'Optional patterns',
+      forbiddenPatterns: 'Forbidden patterns',
+      allowedExtensions: 'Allowed extensions',
+      suffixHelp: 'Enter one extension per line, with the leading dot, such as .pdf. Extension matching ignores case.',
+      maxFileBytes: 'Max bytes per file',
+      maxZipBytes: 'Max ZIP bytes',
+      maxTotalBytes: 'Max total file bytes',
+      maxFiles: 'Max file count',
+      maxDepth: 'Max path depth',
+      topLevel: 'Top-level policy',
+      root: 'Files at the root',
+      singleFolder: 'One top-level folder',
+      anyFolder: 'Any folder structure',
+      applyForm: 'Apply form',
+      advanced: 'Advanced JSON editor',
+      jsonHelp: 'Versions 1 and 2 use UTF-8 JSON, up to 64 KiB.',
+      jsonLabel: 'Rules JSON',
+      applyJson: 'Apply JSON',
+      revertDraft: 'Discard draft',
+      editedRules: 'Locally edited rules',
+      draftWaiting: 'Waiting for applied rules',
+      draftPending: 'The rules draft has changes. Apply or discard them before running checks.',
+      lockedForm: 'Apply or discard the JSON draft to edit the form.',
+      lockedJson: 'Apply or discard the form draft to edit JSON.',
+      applied: 'Rules applied.',
+      legacyTemplate: 'Download original v1 JSON template',
+    },
+  };
+})();
+</script>
+  <script>
+(() => {
+  'use strict';
+
+  const element = id => document.getElementById(id);
+  const maxRulesBytes = 64 * 1024;
+  const pageSize = 50;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder('utf-8', {fatal: true});
+  const fields = {
+    requiredPatterns: ['required-patterns', 'lines'],
+    optionalPatterns: ['optional-patterns', 'lines'],
+    forbiddenPatterns: ['forbidden-patterns', 'lines'],
+    allowedExtensions: ['allowed-extensions', 'lines'],
+    maxFileBytes: ['max-file-bytes', 'number'],
+    maxZipBytes: ['max-zip-bytes', 'number'],
+    maxTotalBytes: ['max-total-bytes', 'number'],
+    maxFiles: ['max-files', 'number'],
+    maxDepth: ['max-depth', 'number'],
+    topLevel: ['top-level', 'text'],
+  };
+  const submissionPick = element('zip-file');
+  const rulesPick = element('rules-file');
+  const directoryPick = element('directory-file');
+  const folderSupported = 'webkitdirectory' in directoryPick;
+  const fileSelection = {rules: null, submission: null, ruleIssue: null, submissionIssue: null};
+  const report = element('summary');
+  const progressBar = element('scan-progress');
+  const cancelButton = element('cancel-check');
+  const defaultDraft = SubmitRules.presets.coursework;
+  let language = 'zh-CN';
+  let checkId = 0;
+  let activeRead;
+  let activeRules;
+  let draftSource;
+  let draftInvalid = false;
+  let appliedMessage = false;
+  let receipt;
+  let resultRows = [];
+  let visibleRows = 0;
+  let lastProgressPercent;
+  const downloadUrls = new Map();
+
+  function t(key, ...values) {
+    const value = SubmitCopy[language][key];
+    return typeof value === 'function' ? value(...values) : value;
+  }
+
+  function showState(state, title, detail) {
+    const controlsFocused = document.activeElement === cancelButton;
+    report.dataset.state = state;
+    element('status-mark').textContent = {
+      waiting: '…', running: '…', cancelled: '×', pass: '✓', fail: '!',
+      partial: '◐', error: '!',
+    }[state];
+    element('status-title').textContent = t(title);
+    element('status-detail').textContent = detail;
+    element('scan-controls').hidden = state !== 'running';
+    element('retry-check').hidden = state !== 'cancelled';
+    if (controlsFocused && state !== 'running') report.focus({preventScroll: true});
+  }
+
+  function setReceiptActions(note) {
+    element('receipt-actions').hidden = !note;
+    element('receipt-note').textContent = note ? t(note) : '';
+    element('receipt-text').disabled = !receipt;
+    element('receipt-json').disabled = !receipt;
+  }
+
+  function beginChange() {
+    checkId += 1;
+    activeRead?.abort();
+    activeRead = undefined;
+    receipt = undefined;
+    setReceiptActions();
+    resultRows = [];
+    visibleRows = 0;
+    element('results').replaceChildren();
+    element('more-results').hidden = true;
+    element('visible-count').textContent = '';
+    progressBar.removeAttribute('value');
+    progressBar.removeAttribute('max');
+    element('scan-count').textContent = '';
+    lastProgressPercent = undefined;
+    return checkId;
+  }
+
+  function progress(ticket, {done, total}) {
+    if (ticket !== checkId) return;
+    const percent = total > 0 ? Math.floor(100 * done / total) : 100;
+    if (lastProgressPercent === percent && done !== total) return;
+    lastProgressPercent = percent;
+    progressBar.max = Math.max(1, total);
+    progressBar.value = total === 0 ? 1 : done;
+    element('scan-count').textContent = t('progressCount', done, total);
+  }
+
+  function textNode(parent, tag, text, className) {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+
+  function rowPriority(row) {
+    if (row.status === 'fail') return 0;
+    if (row.status === 'unchecked' && row.code !== 'content-integrity') return 1;
+    return row.status === 'pass' ? 2 : 3;
+  }
+
+  function showMore(focusAdded = false) {
+    const stop = Math.min(visibleRows + pageSize, resultRows.length);
+    const fragment = document.createDocumentFragment();
+    for (const row of resultRows.slice(visibleRows, stop)) {
+      const item = document.createElement('li');
+      item.dataset.status = row.status;
+      if (row.code) item.dataset.code = row.code;
+      textNode(item, 'span', t(row.status), 'tag');
+      const body = document.createElement('div');
+      textNode(body, 'h3', row.title, 'row-title');
+      textNode(body, 'p', row.detail, 'row-detail');
+      if (row.fix) textNode(body, 'p', row.fix, 'row-fix');
+      item.append(body);
+      fragment.append(item);
+    }
+    const firstAdded = fragment.firstElementChild;
+    element('results').append(fragment);
+    visibleRows = stop;
+    element('more-results').hidden = resultRows.length <= pageSize;
+    element('show-more').hidden = visibleRows === resultRows.length;
+    element('visible-count').textContent = t('visibleCount', visibleRows, resultRows.length);
+    if (focusAdded && firstAdded) {
+      firstAdded.tabIndex = -1;
+      firstAdded.focus();
+    }
+  }
+
+  function displayRows(rows) {
+    resultRows = [...rows].sort((left, right) => rowPriority(left) - rowPriority(right));
+    showMore();
+  }
+
+  function refreshSelections() {
+    const {rules, submission, ruleIssue, submissionIssue} = fileSelection;
+    element('rules-name').textContent = rules?.file?.name
+      || (rules?.label ? t(rules.label) : t('rulesNone'));
+    element('rules-action').textContent = t(rules ? 'rulesReplace' : 'rulesChoose');
+    element('zip-name').textContent = submission?.file?.name
+      || (submission ? submission.label || t('folderName') : t('zipNone'));
+    element('zip-action').textContent = t(submission?.kind === 'zip' ? 'zipReplace' : 'zipChoose');
+    element('clear').disabled = !(rules || submission || ruleIssue || submissionIssue || draftSource);
+    element('export-rules').disabled = !activeRules || Boolean(draftSource);
+    element('revert-draft').hidden = !draftSource;
+
+    const formDraft = draftSource === 'form';
+    const jsonDraft = draftSource === 'json';
+    element('rules-form-fields').disabled = jsonDraft;
+    element('form-draft-note').hidden = !jsonDraft;
+    element('rules-json').readOnly = formDraft;
+    element('apply-json').disabled = formDraft;
+    element('json-draft-note').hidden = !formDraft;
+
+    const version = activeRules?.version;
+    element('editor-version').textContent = t(version === 1 ? 'version1' : version === 2 ? 'version2' : 'newDraft');
+    element('rules-form').hidden = version === 1;
+    const feedback = element('draft-feedback');
+    feedback.dataset.error = 'false';
+    feedback.textContent = draftSource ? t('draftPending') : appliedMessage ? t('applied') : '';
+  }
+
+  function serializeRules(rules) {
+    const formatted = JSON.stringify(rules, null, 2) + '\n';
+    if (encoder.encode(formatted).length <= maxRulesBytes) return formatted;
+    const compact = JSON.stringify(rules);
+    if (encoder.encode(compact).length <= maxRulesBytes) return compact;
+    throw new Error(t('ruleTooBig'));
+  }
+
+  function setEditors(rules, json = serializeRules(rules)) {
+    element('rules-json').value = json;
+    if (rules.version !== 2) return;
+    for (const [key, [id, kind]] of Object.entries(fields)) {
+      element(id).value = kind === 'lines' ? rules[key].join('\n') : rules[key];
+    }
+  }
+
+  function fromForm() {
+    const raw = {version: 2};
+    for (const [key, [id, kind]] of Object.entries(fields)) {
+      const input = element(id);
+      if (kind === 'lines') raw[key] = input.value.split(/\r\n?|\n/u).filter(line => line !== '');
+      else if (kind === 'number') raw[key] = input.valueAsNumber;
+      else raw[key] = input.value;
+    }
+    return raw;
+  }
+
+  function parseRulesJson(value) {
+    try {
+      return JSON.parse(value);
+    } catch {
+      throw new Error(t('invalidJson'));
+    }
+  }
+
+  function draftRules(mode) {
+    let raw;
+    if (mode === 'form') raw = fromForm();
+    else {
+      const json = element('rules-json').value;
+      if (encoder.encode(json).length > maxRulesBytes) throw new Error(t('ruleTooBig'));
+      raw = parseRulesJson(json);
+    }
+    const rules = SubmitRules.validateRules(raw, language);
+    return {rules, json: serializeRules(rules)};
+  }
+
+  async function loadRules(file) {
+    if (file.size > maxRulesBytes) throw new Error(t('ruleTooBig'));
+    let bytes;
+    try {
+      bytes = await file.arrayBuffer();
+    } catch {
+      throw new Error(t('readError'));
+    }
+    let raw;
+    try {
+      raw = decoder.decode(bytes);
+    } catch {
+      throw new Error(t('invalidJson'));
+    }
+    const rules = SubmitRules.validateRules(parseRulesJson(raw), language);
+    return {rules, json: serializeRules(rules)};
+  }
+
+  function messageFor(error) {
+    return typeof error?.message === 'string' && error.message ? error.message : t('readError');
+  }
+
+  function showError(detail, source) {
+    const fix = source === 'zip' ? 'fixZip' : source === 'directory' ? 'fixDirectory' : 'fixRules';
+    showState('error', 'error', detail);
+    displayRows([{status: 'unchecked', title: t('checkTitle'), detail: t('checkUnavailable'), fix: t(fix)}]);
+  }
+
+  function showInvalidDraft(reason) {
+    const editorNotice = element('draft-feedback');
+    editorNotice.dataset.error = 'true';
+    editorNotice.textContent = reason;
+    showState('error', 'error', reason);
+  }
+
+  function expectedUnchecked(row, source) {
+    return row.code === 'content-integrity' || (source === 'directory' && row.code === 'zip-size');
+  }
+
+  function finishCheck(rules, metadata, source, sourceName, metadataRead) {
+    const rows = SubmitRules.evaluate(rules, metadata, language);
+    const failures = rows.filter(row => row.status === 'fail').length;
+    const missing = rows.some(row => row.status === 'unchecked' && !expectedUnchecked(row, source));
+    const state = failures ? 'fail' : missing || source === 'directory' ? 'partial' : 'pass';
+    displayRows(rows);
+    if (state === 'fail') showState(state, 'failed', t('failedDetail', failures));
+    else if (state === 'partial') showState(state, 'partial', t(source === 'directory' ? 'partialDirectory' : 'partialZip'));
+    else showState(state, 'passed', t('passedDetail'));
+
+    if (!metadataRead || missing) {
+      setReceiptActions('receiptSkipped');
+      return;
+    }
+    try {
+      receipt = SubmitReceipt.create({
+        rules, metadata, rows: resultRows, state, sourceName, language, checkedAt: new Date().toISOString(),
+      });
+      setReceiptActions('receiptReady');
+    } catch {
+      setReceiptActions('receiptFailed');
+    }
+  }
+
+  async function inspect() {
+    const ticket = beginChange();
+    refreshSelections();
+    const {rules: rulesChoice, submission, ruleIssue, submissionIssue} = fileSelection;
+    if (draftSource) {
+      if (draftInvalid) {
+        try {
+          draftRules(draftSource);
+        } catch (error) {
+          showInvalidDraft(messageFor(error));
+          return;
+        }
+      }
+      showState('waiting', 'draftWaiting', t('draftPending'));
+      return;
+    }
+    if (ruleIssue) {
+      showError(t(...ruleIssue), 'rules');
+      return;
+    }
+    if (submissionIssue) {
+      showError(t(...submissionIssue.issue), submissionIssue.kind);
+      return;
+    }
+    if (!rulesChoice) {
+      showState('waiting', submission ? 'waitingRules' : 'waiting', t(submission ? 'waitingRulesDetail' : 'waitingDetail'));
+      return;
+    }
+
+    const controller = new AbortController();
+    activeRead = controller;
+    const onProgress = update => progress(ticket, update);
+    let source = 'rules';
+    try {
+      if (!activeRules) {
+        showState('running', 'openingRules', t('openingRulesDetail'));
+        const {rules, json} = await loadRules(rulesChoice.file);
+        if (ticket !== checkId) return;
+        activeRules = rules;
+        setEditors(rules, json);
+        refreshSelections();
+      }
+      if (!submission) {
+        showState('waiting', 'waitingSubmission', t('waitingSubmissionDetail'));
+        return;
+      }
+      source = submission.kind;
+      showState('running', 'scanning', t(source === 'zip' ? 'scanningZip' : 'scanningDirectory'));
+      if (source === 'zip') {
+        const size = submission.file.size;
+        const limit = SubmitZip.LIMITS.maxArchiveBytes;
+        if (size > limit) throw new Error(t('zipTooBig', limit / 1024 / 1024));
+        if (size > activeRules.maxZipBytes) {
+          finishCheck(activeRules, {source: 'zip', archiveSize: size, entries: []}, source, submission.file.name, false);
+          return;
+        }
+        const metadata = await SubmitZip.readZip(submission.file, controller.signal, onProgress, language);
+        if (ticket !== checkId) return;
+        finishCheck(activeRules, {...metadata, source}, source, submission.file.name, true);
+      } else {
+        const metadata = await SubmitFiles.readDirectory(submission.files, controller.signal, onProgress, language);
+        if (ticket !== checkId) return;
+        submission.label = metadata.rootName || submission.label;
+        refreshSelections();
+        finishCheck(activeRules, metadata, source, metadata.rootName || submission.label, true);
+      }
+    } catch (error) {
+      if (ticket !== checkId) return;
+      showError(messageFor(error), source);
+    } finally {
+      if (ticket === checkId) activeRead = undefined;
+    }
+  }
+
+  function resetEditor() {
+    appliedMessage = false;
+    draftSource = undefined;
+    draftInvalid = false;
+    setEditors(activeRules || defaultDraft);
+  }
+
+  function activateRules(rules, label, json) {
+    activeRules = rules;
+    fileSelection.rules = {label};
+    fileSelection.ruleIssue = null;
+    draftSource = undefined;
+    draftInvalid = false;
+    appliedMessage = true;
+    setEditors(rules, json);
+    void inspect();
+  }
+
+  function applyDraft(mode) {
+    if (draftSource && draftSource !== mode) return;
+    try {
+      const {rules, json} = draftRules(mode);
+      activateRules(rules, 'editedRules', json);
+    } catch (error) {
+      draftSource = mode;
+      draftInvalid = true;
+      beginChange();
+      refreshSelections();
+      showInvalidDraft(messageFor(error));
+    }
+  }
+
+  function markDraftChanged(mode) {
+    if (draftSource && (draftSource !== mode || !draftInvalid)) return;
+    draftSource = mode;
+    draftInvalid = false;
+    void inspect();
+  }
+
+  function chooseFile(kind, incoming) {
+    if (!incoming.length) return;
+    const file = incoming.length === 1 ? incoming[0] : null;
+    if (kind === 'rules') {
+      activeRules = undefined;
+      resetEditor();
+      fileSelection.rules = file ? {file} : null;
+      fileSelection.ruleIssue = file ? null : ['oneRules'];
+    } else {
+      fileSelection.submission = file ? {kind: 'zip', file} : null;
+      fileSelection.submissionIssue = file ? null : {kind: 'zip', issue: ['oneZip']};
+    }
+    void inspect();
+  }
+
+  function chooseDirectory(incoming) {
+    const limit = SubmitZip.LIMITS.maxEntries;
+    if (!incoming.length) {
+      fileSelection.submission = null;
+      fileSelection.submissionIssue = {kind: 'directory', issue: ['folderEmpty']};
+    } else if (incoming.length > limit) {
+      fileSelection.submission = null;
+      fileSelection.submissionIssue = {kind: 'directory', issue: ['folderTooMany', limit]};
+    } else {
+      const files = Array.from(incoming);
+      const firstPath = files[0].webkitRelativePath;
+      const label = firstPath?.includes('/') ? firstPath.split('/', 1)[0] : '';
+      fileSelection.submission = {kind: 'directory', files, label};
+      fileSelection.submissionIssue = null;
+    }
+    void inspect();
+  }
+
+  function listenToPicker(input, pick) {
+    input.addEventListener('change', () => {
+      pick(input.files);
+      // Keep the chosen File references so edited files can be picked again by name.
+      input.value = '';
+    });
+  }
+
+  function hasFiles(transfer) {
+    return Array.from(transfer?.types || []).includes('Files');
+  }
+
+  function listenToDrop(zone, kind) {
+    zone.addEventListener('dragover', event => {
+      if (!hasFiles(event.dataTransfer)) return;
+      event.preventDefault();
+      zone.classList.add('dragging');
+      event.dataTransfer.dropEffect = 'copy';
+    });
+    zone.addEventListener('dragleave', event => {
+      if (!zone.contains(event.relatedTarget)) zone.classList.remove('dragging');
+    });
+    zone.addEventListener('drop', event => {
+      event.preventDefault();
+      zone.classList.remove('dragging');
+      const {files, items} = event.dataTransfer;
+      const first = items?.[0];
+      const directory = first?.webkitGetAsEntry?.()?.isDirectory;
+      if (kind === 'zip' && (directory || (!files.length && hasFiles(event.dataTransfer)))) {
+        fileSelection.submission = null;
+        fileSelection.submissionIssue = {
+          kind: 'directory', issue: [folderSupported ? 'folderDrop' : 'folderUnavailable'],
+        };
+        void inspect();
+      } else chooseFile(kind, files);
+    });
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = language;
+    document.title = t('title');
+    for (const node of document.querySelectorAll('[data-copy]')) {
+      node.textContent = t(node.dataset.copy);
+    }
+    for (const node of document.querySelectorAll('[data-aria]')) {
+      node.setAttribute('aria-label', t(node.dataset.aria));
+    }
+    element('directory-picker').hidden = !folderSupported;
+    element('directory-fallback').textContent = t(folderSupported ? 'folderPicker' : 'folderUnavailable');
+  }
+
+  function download(content, name, type) {
+    const previous = downloadUrls.get(name);
+    if (previous) URL.revokeObjectURL(previous);
+    const url = URL.createObjectURL(new Blob([content], {type}));
+    downloadUrls.set(name, url);
+    const anchor = document.createElement('a');
+    anchor.hidden = true;
+    anchor.href = url;
+    anchor.download = name;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => {
+      if (downloadUrls.get(name) !== url) return;
+      downloadUrls.delete(name);
+      URL.revokeObjectURL(url);
+    }, 5_000);
+  }
+
+  listenToPicker(rulesPick, files => chooseFile('rules', files));
+  listenToPicker(submissionPick, files => chooseFile('zip', files));
+  listenToPicker(directoryPick, chooseDirectory);
+  listenToDrop(element('rules-drop'), 'rules');
+  listenToDrop(element('zip-drop'), 'zip');
+  for (const type of ['dragover', 'drop']) {
+    window.addEventListener(type, event => {
+      if (hasFiles(event.dataTransfer)) event.preventDefault();
+    });
+  }
+
+  element('editor-link').addEventListener('click', event => {
+    event.preventDefault();
+    const editor = element('rules-editor');
+    editor.open = true;
+    editor.querySelector('summary').focus();
+  });
+  if (location.hash === '#rules-editor') element('rules-editor').open = true;
+  element('language').addEventListener('change', event => {
+    if (event.target.value === 'zh-CN' || event.target.value === 'en') language = event.target.value;
+    applyLanguage();
+    if (report.dataset.state === 'cancelled') {
+      refreshSelections();
+      showState('cancelled', 'cancelled', t('cancelledDetail'));
+    } else void inspect();
+  });
+
+  element('rules-form').addEventListener('input', () => markDraftChanged('form'));
+  element('rules-form').addEventListener('submit', event => {
+    event.preventDefault();
+    applyDraft('form');
+  });
+  element('rules-json').addEventListener('input', () => markDraftChanged('json'));
+  element('apply-json').addEventListener('click', () => applyDraft('json'));
+  element('apply-preset').addEventListener('click', () => {
+    const key = element('rules-preset').value;
+    if (!Object.hasOwn(SubmitRules.presets, key)) return;
+    const rules = SubmitRules.validateRules(SubmitRules.presets[key], language);
+    activateRules(rules, key);
+  });
+  element('revert-draft').addEventListener('click', () => {
+    resetEditor();
+    void inspect();
+    element('rules-preset').focus();
+  });
+  element('export-rules').addEventListener('click', () => {
+    if (activeRules && !draftSource) download(serializeRules(activeRules), 'submitcheck-rules.json', 'application/json');
+  });
+
+  cancelButton.addEventListener('click', () => {
+    beginChange();
+    showState('cancelled', 'cancelled', t('cancelledDetail'));
+    element('retry-check').focus();
+  });
+  element('retry-check').addEventListener('click', () => {
+    void inspect();
+    if (report.dataset.state === 'running') cancelButton.focus();
+    else report.focus();
+  });
+  element('show-more').addEventListener('click', () => showMore(true));
+  element('receipt-json').addEventListener('click', () => {
+    if (receipt) download(JSON.stringify(receipt, null, 2) + '\n', 'submitcheck-receipt.json', 'application/json');
+  });
+  element('receipt-text').addEventListener('click', () => {
+    if (receipt) download(SubmitReceipt.toText(receipt), 'submitcheck-receipt.txt', 'text/plain;charset=utf-8');
+  });
+  element('clear').addEventListener('click', () => {
+    for (const key of Object.keys(fileSelection)) fileSelection[key] = null;
+    for (const picker of [rulesPick, submissionPick, directoryPick]) picker.value = '';
+    activeRules = undefined;
+    resetEditor();
+    void inspect();
+    rulesPick.focus();
+  });
+
+  applyLanguage();
+  setEditors(defaultDraft);
+  refreshSelections();
+  const template = new Blob([serializeRules(SubmitRules.template)], {type: 'application/json'});
+  element('template-download').href = URL.createObjectURL(template);
+})();
+</script>
+</body>
+</html>
+
+<!--
+MIT License
+
+Copyright (c) 2026 SubmitCheck contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
