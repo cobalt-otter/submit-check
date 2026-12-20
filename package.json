@@ -2,7 +2,7 @@
   "name": "submit-check",
   "version": "1.0.1",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Test tools for the offline SubmitCheck web app",
   "engines": {
     "node": ">=26.14.0 <27"

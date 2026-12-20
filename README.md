@@ -86,4 +86,6 @@ On Windows use `python` if that is the registered Python launcher. Browser insta
 
 ## License / 第三方说明
 
-Original application code, tests, rules and synthetic examples are [MIT licensed](LICENSE). The distributed page bundles no third-party runtime packages, fonts or commercial assets. Original synthetic PDF examples reference a standard font name without embedding font software. Playwright is a development-only dependency from Microsoft, licensed under Apache-2.0. Python, Node, browsers and CI actions are external tools distributed under their respective licenses.
+Original application code, tests, rules and synthetic examples are [MITNC-1.0](LICENSE). The distributed page bundles no third-party runtime packages, fonts or commercial assets. Original synthetic PDF examples reference a standard font name without embedding font software. Playwright is a development-only dependency from Microsoft, licensed under Apache-2.0. Python, Node, browsers and CI actions are external tools distributed under their respective licenses.
+
+本分支中本项目有权授权的原创材料使用 [MITNC-1.0](LICENSE)。已发布的旧版、第三方组件和单独标注许可的快照，均保留各自的原许可。
