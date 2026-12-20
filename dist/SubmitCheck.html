@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-fzXYQblu4dC5NlrNqaW0MJsMW25IOFF5jIAGupB+O7Q=&#x27; &#x27;sha256-RVB12RoKicD1kwmfZRarVT5PXcw23/VtTN5nmETNvAo=&#x27; &#x27;sha256-pSHQoV0DFFJ3RiWR8KN90Ice5UoMW8aNSoiOEDeTC/8=&#x27; &#x27;sha256-OxwdAt8CHw9pSHnKRXzkwV+2XyX13sJQ+p60d4Gcir0=&#x27; &#x27;sha256-aEjGixciKKwwzaaMucB/iNXRDwUMUGKh+vo2JWWkXpA=&#x27; &#x27;sha256-rDLlO+OaCGio+9Eb7I3zElqsQYOabkjPwjmNr3MsznM=&#x27;; style-src &#x27;sha256-DZUjL5CgJEgu0EH6P9FRhDcv0yBMTVuaswFkiWxywNU=&#x27;; img-src data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-fzXYQblu4dC5NlrNqaW0MJsMW25IOFF5jIAGupB+O7Q=&#x27; &#x27;sha256-OJxFITM3cJmfcgfK5CKr45cRsxOLTYNe+Kkw6BpvQ2c=&#x27; &#x27;sha256-pSHQoV0DFFJ3RiWR8KN90Ice5UoMW8aNSoiOEDeTC/8=&#x27; &#x27;sha256-OxwdAt8CHw9pSHnKRXzkwV+2XyX13sJQ+p60d4Gcir0=&#x27; &#x27;sha256-aEjGixciKKwwzaaMucB/iNXRDwUMUGKh+vo2JWWkXpA=&#x27; &#x27;sha256-rDLlO+OaCGio+9Eb7I3zElqsQYOabkjPwjmNr3MsznM=&#x27;; style-src &#x27;sha256-DZUjL5CgJEgu0EH6P9FRhDcv0yBMTVuaswFkiWxywNU=&#x27;; img-src data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f3ec">
   <link rel="icon" href="data:,">
@@ -1296,9 +1296,10 @@ summary::marker { color: var(--green); }
     }
     const seen = new Set();
     for (const extension of extensions) {
-      if (typeof extension !== "string" || !/^\.[^./\\\s\u0000-\u001f\u007f]+$/u.test(extension)) {
-        throw new Error(t("allowedExtensions 中的每项须以点开头并填写一个扩展名，例如 .pdf。",
-          "Each item in allowedExtensions must be a single suffix starting with a dot, such as .pdf."));
+      if (typeof extension !== "string" || !/^\.[^./\s]+$/u.test(extension) || pathComponentIssue(extension)) {
+        throw rulePathError("allowedExtensions", t(
+          "请在 allowedExtensions 中填写可用于文件名的单个扩展名，例如 .pdf。请勿使用通配符。",
+          "Use a single portable filename suffix such as .pdf in allowedExtensions. Omit wildcards."));
       }
       if (Array.from(extension).length > maxExtensionLength) {
         throw new Error(t("allowedExtensions 的每项最多可填 " + maxExtensionLength + " 个字符，包括开头的点。",

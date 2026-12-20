@@ -235,9 +235,10 @@
     }
     const seen = new Set();
     for (const extension of extensions) {
-      if (typeof extension !== "string" || !/^\.[^./\\\s\u0000-\u001f\u007f]+$/u.test(extension)) {
-        throw new Error(t("allowedExtensions 中的每项须以点开头并填写一个扩展名，例如 .pdf。",
-          "Each item in allowedExtensions must be a single suffix starting with a dot, such as .pdf."));
+      if (typeof extension !== "string" || !/^\.[^./\s]+$/u.test(extension) || pathComponentIssue(extension)) {
+        throw rulePathError("allowedExtensions", t(
+          "请在 allowedExtensions 中填写可用于文件名的单个扩展名，例如 .pdf。请勿使用通配符。",
+          "Use a single portable filename suffix such as .pdf in allowedExtensions. Omit wildcards."));
       }
       if (Array.from(extension).length > maxExtensionLength) {
         throw new Error(t("allowedExtensions 的每项最多可填 " + maxExtensionLength + " 个字符，包括开头的点。",

@@ -68,7 +68,7 @@
         "type": "string",
         "minLength": 2,
         "maxLength": 32,
-        "pattern": "^\\.[^./\\\\\\s\\u0000-\\u001f\\u007f]+$"
+        "pattern": "^\\.[^./\\\\\\s:<>|\"?*\\p{Cc}\\p{Cf}]+$"
       }
     },
     "maxFileBytes": {

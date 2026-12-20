@@ -151,3 +151,18 @@ test("runtime enforces the documented cross-field and case-folding constraints",
     assert.throws(() => validateRules(input, "en"), expected);
   }
 });
+
+for (const rule of [template, presets.coursework]) {
+  test("v" + rule.version + " rejects suffixes that cannot appear in a portable filename", () => {
+    const schema = loadSchema(rule.version);
+    for (const suffix of [".*", ".p?f", ".a:b", ".a|b", ".a<b", ".a>b", '.a"b', ".p\u202edf", ".a\u0085b"]) {
+      const input = { ...rule, allowedExtensions: [...rule.allowedExtensions, suffix] };
+      assert.throws(() => validateRules(input, "en"), { field: "allowedExtensions", message: /allowedExtensions/ });
+      assert.throws(() => validateRules(input), /扩展名/);
+      assert.equal(accepts(schema, input), false, suffix);
+    }
+    const valid = { ...rule, allowedExtensions: [...rule.allowedExtensions, ".c++", ".文本", ".con"] };
+    assert.equal(accepts(schema, valid), true);
+    assert.deepEqual(validateRules(valid), valid);
+  });
+}
