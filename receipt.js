@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.0.1';
+  const APP_VERSION = '1.1.0';
   const SCHEMA_VERSION = 1;
   const COPY = {
     'zh-CN': {
@@ -203,7 +203,27 @@
     return lines.join('\n') + '\n';
   }
 
-  const api = Object.freeze({ create, toText });
+  function csvCell(value) {
+    let text = value === null || value === undefined ? '' : String(value);
+    if (/^[\s\uFEFF]*[=+\-@]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
+  function toCsv(receipt) {
+    const source = (receipt && receipt.source) || {};
+    const checks = (receipt && Array.isArray(receipt.checks)) ? receipt.checks : [];
+    const header = [
+      'code', 'status', 'title', 'detail', 'fix',
+      'source_kind', 'source_name', 'archive_size', 'entry_count', 'file_count', 'total_file_bytes',
+    ];
+    const rows = [header, ...checks.map((check) => [
+      check.code, check.status, check.title, check.detail, check.fix,
+      source.kind, source.name, source.archiveSize, source.entryCount, source.fileCount, source.totalFileSize,
+    ])];
+    return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+
+  const api = Object.freeze({ create, toText, toCsv });
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else {

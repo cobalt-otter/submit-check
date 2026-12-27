@@ -7,7 +7,7 @@
 ## 下载与启动 / Download and open
 
 - **只需应用 / App only:** [SubmitCheck.html](dist/SubmitCheck.html). 在 GitHub 文件页面选择 **Download raw file**，下载到本机后用桌面浏览器打开。Download the raw file and open it in your browser. This single file contains the interface, styles, rules and reader.
-- **带样例 / With demos:** [SubmitCheck-v1.0.1.zip](dist/SubmitCheck-v1.0.1.zip). 解开这个发行包，然后打开其中的 HTML。Unpack the distribution and open its HTML file. The original samples, instructions and license travel with it.
+- **带样例 / With demos:** [SubmitCheck-v1.1.0.zip](dist/SubmitCheck-v1.1.0.zip). 解开这个发行包，然后打开其中的 HTML。Unpack the distribution and open its HTML file. The original samples, instructions and license travel with it.
 - **源码 / Source checkout:** 直接打开 [index.html](index.html)，保留同目录的脚本与样式。On macOS, run `open index.html`. Anyone serving a checkout from a static web server can use the same page. Using the browser app is completely offline.
 
 ### 开始自检 / First check

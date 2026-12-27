@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Added a downloadable CSV validation receipt (`#receipt-csv`) with BOM, RFC 4180 quoting and spreadsheet formula-injection neutralization for leading `=`, `+`, `-` or `@` values.
+- Rebuilt the standalone HTML and distribution ZIP from current sources (including the current license and nonportable-extension rule checks) so `scripts/build.py --check` passes again. Kept the earlier 1.0.0 and 1.0.1 ZIPs for historical reference.
+
 ## Unreleased
 
 - Both rule versions now reject wildcards and other nonportable filename characters in allowed extensions. Use `.pdf` for the suffix and `*.pdf` in a v2 pattern.

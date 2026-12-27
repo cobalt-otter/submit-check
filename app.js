@@ -64,6 +64,7 @@
     element('receipt-note').textContent = note ? t(note) : '';
     element('receipt-text').disabled = !receipt;
     element('receipt-json').disabled = !receipt;
+    element('receipt-csv').disabled = !receipt;
   }
 
   function beginChange() {
@@ -574,6 +575,9 @@
   });
   element('receipt-text').addEventListener('click', () => {
     if (receipt) download(SubmitReceipt.toText(receipt), 'submitcheck-receipt.txt', 'text/plain;charset=utf-8');
+  });
+  element('receipt-csv').addEventListener('click', () => {
+    if (receipt) download(SubmitReceipt.toCsv(receipt), 'submitcheck-receipt.csv', 'text/csv;charset=utf-8');
   });
   element('clear').addEventListener('click', () => {
     for (const key of Object.keys(fileSelection)) fileSelection[key] = null;

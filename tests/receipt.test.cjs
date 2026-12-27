@@ -3,6 +3,7 @@ const test = require('node:test');
 
 const create = (...args) => require('../receipt.js').create(...args);
 const toText = (...args) => require('../receipt.js').toText(...args);
+const toCsv = (...args) => require('../receipt.js').toCsv(...args);
 
 function zipRun(overrides = {}) {
   return {
@@ -97,4 +98,38 @@ test('folder receipts are partial unless a rule failed and explain picker limita
   assert.match(receipt.limitations.join(' '), /empty.*folders/i);
   assert.deepEqual(receipt, create(input));
   assert.throws(() => create({ ...input, state: 'pass' }));
+});
+
+test('exports UTF-8 BOM CSV with quoting and spreadsheet formula protection', () => {
+  const fail = {
+    code: 'required-file', status: 'fail',
+    title: '=1+1', detail: '  @danger,"quoted"\nnext', fix: '+cmd',
+  };
+  const base = zipRun({ rows: [
+    fail,
+    { code: 'content-integrity', status: 'unchecked', title: 'a=1', detail: '', fix: '' },
+  ], state: 'fail' });
+  const csv = toCsv(create(base));
+  assert.equal(csv.charCodeAt(0), 0xFEFF);
+  assert.match(csv, /"code","status","title","detail","fix","source_kind"/);
+  assert.ok(csv.includes('"\'=1+1"'));
+  assert.ok(csv.includes('"\'  @danger,""quoted""\nnext"'));
+  assert.ok(csv.includes('"\'+cmd"'));
+  assert.ok(csv.includes('"a=1"'));
+  assert.ok(csv.includes('"zip","Team.zip","219","2","1","5"'));
+  assert.equal(csv.slice(0, -2).split('\r\n').length, 3);
+});
+
+test('CSV button and bilingual labels are wired into the offline page', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  require('../ui-strings.js');
+  assert.match(html, /id="receipt-csv"[^>]*data-copy="receiptCsv"/);
+  assert.match(app, /element\('receipt-csv'\)\.addEventListener/);
+  assert.match(app, /SubmitReceipt\.toCsv\(receipt\)/);
+  assert.ok(globalThis.SubmitCopy['zh-CN'].receiptCsv);
+  assert.ok(globalThis.SubmitCopy.en.receiptCsv);
 });
