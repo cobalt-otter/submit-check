@@ -89,3 +89,9 @@ On Windows use `python` if that is the registered Python launcher. Browser insta
 Original application code, tests, rules and synthetic examples are [MITNC-1.0](LICENSE). The distributed page bundles no third-party runtime packages, fonts or commercial assets. Original synthetic PDF examples reference a standard font name without embedding font software. Playwright is a development-only dependency from Microsoft, licensed under Apache-2.0. Python, Node, browsers and CI actions are external tools distributed under their respective licenses.
 
 本分支中本项目有权授权的原创材料使用 [MITNC-1.0](LICENSE)。已发布的旧版、第三方组件和单独标注许可的快照，均保留各自的原许可。
+
+### Receipt backup and calendar reminders (Round 3)
+
+Choose a local deadline and download an `.ics` reminder (15-minute event, one-hour alarm, RFC 5545 text escaping and UTF-8-safe 75-octet folding). The in-memory receipt backup panel keeps up to 32 deduplicated receipts (no localStorage, never uploaded) and supports strict validated backup JSON export/import (512 KiB UTF-8 ceiling, dangerous-key/depth/surrogate checks, atomic idempotent merge). Backups and list labels may contain filenames from receipts.
+
+选择本地截止时间可下载 `.ics` 日历提醒（RFC 5545 转义与 75 字节安全折行）；“回执备份”面板仅在页面内存中保存最多 32 份去重回执，支持严格校验后的 JSON 备份导出与幂等合并导入（拒绝 `__proto__` 等键），不会上传到网络。

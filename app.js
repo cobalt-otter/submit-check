@@ -35,6 +35,8 @@
   let draftInvalid = false;
   let appliedMessage = false;
   let receipt;
+  let receiptArchive = [];
+  let archiveStatus = null;
   let resultRows = [];
   let visibleRows = 0;
   let lastProgressPercent;
@@ -66,6 +68,42 @@
     element('receipt-json').disabled = !receipt;
     element('receipt-csv').disabled = !receipt;
     element('receipt-fixes').disabled = !receipt;
+    element('receipt-ics').disabled = !receipt;
+  }
+
+  function refreshReceiptArchive(status) {
+    if (status !== undefined) archiveStatus = status;
+    const note = archiveStatus
+      ? t(archiveStatus.key, ...(archiveStatus.values || []))
+      : receiptArchive.length ? t('receiptBackupCount', receiptArchive.length) : t('receiptBackupEmpty');
+    element('receipt-backup-note').textContent = note;
+    const select = element('receipt-backup-selected');
+    select.replaceChildren();
+    receiptArchive.forEach((item, index) => {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = (index + 1) + ' · ' + t(item.state) + ' · '
+        + (item.source.name || item.source.kind) + (item.checkedAt ? ' · ' + item.checkedAt : '');
+      select.append(option);
+    });
+    const empty = receiptArchive.length === 0;
+    select.disabled = empty;
+    element('receipt-backup-export').disabled = empty;
+    element('receipt-backup-item').disabled = empty;
+    element('receipt-backup-clear').disabled = empty;
+  }
+
+  function addReceiptsToArchive(items) {
+    const merged = new Map(receiptArchive.map(item => [JSON.stringify(item), item]));
+    for (const item of items) merged.set(JSON.stringify(item), item);
+    try {
+      // Validate count/bytes atomically and keep canonical, detached plain objects.
+      receiptArchive = JSON.parse(SubmitReceipt.serializeBackup([...merged.values()])).receipts;
+    } catch {
+      return false;
+    }
+    refreshReceiptArchive(null);
+    return true;
   }
 
   function beginChange() {
@@ -289,6 +327,9 @@
       receipt = SubmitReceipt.create({
         rules, metadata, rows: resultRows, state, sourceName, language, checkedAt: new Date().toISOString(),
       });
+      if (!addReceiptsToArchive([receipt])) {
+        refreshReceiptArchive({key: 'receiptBackupFull'});
+      }
       setReceiptActions('receiptReady');
     } catch {
       setReceiptActions('receiptFailed');
@@ -490,6 +531,7 @@
     }
     element('directory-picker').hidden = !folderSupported;
     element('directory-fallback').textContent = t(folderSupported ? 'folderPicker' : 'folderUnavailable');
+    refreshReceiptArchive();
   }
 
   function download(content, name, type) {
@@ -582,6 +624,67 @@
   });
   element('receipt-fixes').addEventListener('click', () => {
     if (receipt) download(SubmitReceipt.repairText(receipt), 'submitcheck-fixes.txt', 'text/plain;charset=utf-8');
+  });
+  element('receipt-ics').addEventListener('click', () => {
+    if (!receipt) return;
+    const value = element('receipt-due').value;
+    const due = value ? new Date(value) : null;
+    if (!due || !Number.isFinite(due.getTime())) {
+      element('receipt-note').textContent = t('receiptDueRequired');
+      element('receipt-due').focus();
+      return;
+    }
+    try {
+      download(SubmitReceipt.toIcs(receipt, due.toISOString()), 'submitcheck-reminder.ics',
+        'text/calendar;charset=utf-8');
+    } catch {
+      element('receipt-note').textContent = t('receiptDueRequired');
+      element('receipt-due').focus();
+    }
+  });
+  element('receipt-backup-export').addEventListener('click', () => {
+    if (!receiptArchive.length) return;
+    download(SubmitReceipt.serializeBackup(receiptArchive), 'submitcheck-receipt-backup.json', 'application/json');
+  });
+  element('receipt-backup-item').addEventListener('click', () => {
+    const index = Number(element('receipt-backup-selected').value);
+    const selected = receiptArchive[index];
+    if (selected) {
+      download(JSON.stringify(selected, null, 2) + '\n',
+        'submitcheck-receipt-' + (index + 1) + '.json', 'application/json');
+    }
+  });
+  element('receipt-backup-clear').addEventListener('click', () => {
+    receiptArchive = [];
+    refreshReceiptArchive(null);
+    element('receipt-backup-import').focus();
+  });
+  element('receipt-backup-import').addEventListener('click', () => {
+    element('receipt-backup-file').click();
+  });
+  element('receipt-backup-file').addEventListener('change', async event => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      if (file.size > SubmitReceipt.BACKUP_LIMITS.maxBytes) throw new Error('size');
+      const text = decoder.decode(await file.arrayBuffer());
+      let raw;
+      try {
+        raw = JSON.parse(text);
+      } catch {
+        throw new Error('json');
+      }
+      const backup = SubmitReceipt.validateBackup(raw);
+      if (!addReceiptsToArchive(backup.receipts)) {
+        refreshReceiptArchive({key: 'receiptBackupFull'});
+        return;
+      }
+      refreshReceiptArchive({key: 'receiptBackupLoaded', values: [backup.receipts.length]});
+    } catch {
+      refreshReceiptArchive({key: 'receiptBackupInvalid'});
+    }
   });
   element('clear').addEventListener('click', () => {
     for (const key of Object.keys(fileSelection)) fileSelection[key] = null;
