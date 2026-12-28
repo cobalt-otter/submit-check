@@ -22,13 +22,13 @@ h3 { font-size: 1rem; line-height: 1.35; }
 a { color: var(--green); text-underline-offset: .24em; }
 a:hover { text-decoration-thickness: 2px; }
 button, input, select, textarea { font: inherit; }
-select, textarea, input[type=number] {
+select, textarea, input[type=number], input[type=datetime-local] {
   background: var(--surface);
   border: 1px solid #829389;
   border-radius: 7px;
   color: var(--ink);
 }
-select, input[type=number] { min-height: 44px; padding: 6px 10px; }
+select, input[type=number], input[type=datetime-local] { min-height: 44px; padding: 6px 10px; }
 textarea { display: block; padding: 9px 10px; resize: vertical; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }

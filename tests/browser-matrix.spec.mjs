@@ -224,7 +224,7 @@ test('editable presets, form and JSON round-trip into a metadata-only receipt', 
   const report = await jsonReceipt(page);
   expect(report.data).toMatchObject({
     schemaVersion: 1,
-    appVersion: '1.0.1',
+    appVersion: '1.1.0',
     scope: 'metadata-only',
     language: 'en',
     state: 'pass',
