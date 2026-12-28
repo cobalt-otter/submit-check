@@ -2,6 +2,8 @@
 
 ## 1.1.0
 
+- Round 2: Added a **Download repair checklist** button backed by `SubmitReceipt.repairText(receipt)` (deterministic plain-text list of failing/unchecked items), and hardened `toCsv` against NUL/control characters and oversized cells (32 KiB cap with truncation marker). Rebuilt offline dist artifacts.
+
 - Added a downloadable CSV validation receipt (`#receipt-csv`) with BOM, RFC 4180 quoting and spreadsheet formula-injection neutralization for leading `=`, `+`, `-` or `@` values.
 - Rebuilt the standalone HTML and distribution ZIP from current sources (including the current license and nonportable-extension rule checks) so `scripts/build.py --check` passes again. Kept the earlier 1.0.0 and 1.0.1 ZIPs for historical reference.
 

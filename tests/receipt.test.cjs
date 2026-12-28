@@ -133,3 +133,26 @@ test('CSV button and bilingual labels are wired into the offline page', () => {
   assert.ok(globalThis.SubmitCopy['zh-CN'].receiptCsv);
   assert.ok(globalThis.SubmitCopy.en.receiptCsv);
 });
+
+
+test('Round 2: repairText lists non-pass items deterministically and toCsv bounds cells', () => {
+  const fail = { code: 'required-file', status: 'fail', title: 'Missing report', detail: 'Need Report.pdf', fix: 'Add it' };
+  const input = zipRun({ rows: [fail, {
+    code: 'content-integrity', status: 'unchecked', title: 'Content', detail: 'Unchecked', fix: '',
+  }], state: 'fail' });
+  const receipt = create(input);
+  const list = require('../receipt.js').repairText(receipt);
+  assert.equal(list, require('../receipt.js').repairText(receipt));
+  assert.match(list, /Repair checklist/);
+  assert.match(list, /Missing report/);
+  assert.match(list, /Add it/);
+  const clean = create(zipRun());
+  assert.match(require('../receipt.js').repairText(clean), /No failing items\./);
+  const dirty = create(zipRun({ rows: [
+    { code: 'extension', status: 'fail', title: 'x', detail: 'bad\x00\x01' + 'a'.repeat(33000), fix: '' },
+    { code: 'content-integrity', status: 'unchecked', title: 'c', detail: '', fix: '' },
+  ], state: 'fail' }));
+  const csv = toCsv(dirty);
+  assert.ok(!csv.includes('\x00') && !csv.includes('\x01'));
+  assert.ok(csv.includes('[truncated]'));
+});

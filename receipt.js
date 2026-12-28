@@ -3,6 +3,7 @@
 
   const APP_VERSION = '1.1.0';
   const SCHEMA_VERSION = 1;
+  const CSV_CELL_MAX = 32768;
   const COPY = {
     'zh-CN': {
       title: '本地检查回执',
@@ -205,6 +206,8 @@
 
   function csvCell(value) {
     let text = value === null || value === undefined ? '' : String(value);
+    text = text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '');
+    if (text.length > CSV_CELL_MAX) text = text.slice(0, CSV_CELL_MAX - 12) + '[truncated]';
     if (/^[\s\uFEFF]*[=+\-@]/.test(text)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   }
@@ -223,7 +226,31 @@
     return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
   }
 
-  const api = Object.freeze({ create, toText, toCsv });
+  function repairText(receipt) {
+    const key = languageKey(receipt.language);
+    const text = COPY[key];
+    const items = receipt.checks.filter((check) => check.status === 'fail');
+    const heading = key === 'en' ? 'Repair checklist' : '修复清单';
+    const none = key === 'en' ? 'No failing items.' : '没有未通过项。';
+    const lines = ['SubmitCheck v' + receipt.appVersion, heading, '',
+      text.result + '  ' + text.states[receipt.state]];
+    if (receipt.source && receipt.source.name) {
+      lines.push(text.source + '  ' + oneLine(receipt.source.name));
+    }
+    lines.push('');
+    if (!items.length) {
+      lines.push(none);
+    } else {
+      for (const item of items) {
+        lines.push('- [' + text.statuses[item.status] + '] ' + oneLine(item.title));
+        if (item.detail) lines.push('  ' + oneLine(item.detail));
+        if (item.fix) lines.push('  ' + text.fix + '  ' + oneLine(item.fix));
+      }
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  const api = Object.freeze({ create, toText, toCsv, repairText });
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else {

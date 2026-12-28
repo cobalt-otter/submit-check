@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-fzXYQblu4dC5NlrNqaW0MJsMW25IOFF5jIAGupB+O7Q=&#x27; &#x27;sha256-OJxFITM3cJmfcgfK5CKr45cRsxOLTYNe+Kkw6BpvQ2c=&#x27; &#x27;sha256-pSHQoV0DFFJ3RiWR8KN90Ice5UoMW8aNSoiOEDeTC/8=&#x27; &#x27;sha256-Kb9aexhXv/gERbwILMx61HGBkCJaoOM1ZUuUS0+GTHY=&#x27; &#x27;sha256-Kt3+RIocV19A1aplAIy25xkbS5+Xic6FgPSXhTK+POo=&#x27; &#x27;sha256-NUSlgqboj1pXDNTo5Ek7biCNTdtO7qQZGE/CRp5R/HQ=&#x27;; style-src &#x27;sha256-DZUjL5CgJEgu0EH6P9FRhDcv0yBMTVuaswFkiWxywNU=&#x27;; img-src data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-fzXYQblu4dC5NlrNqaW0MJsMW25IOFF5jIAGupB+O7Q=&#x27; &#x27;sha256-OJxFITM3cJmfcgfK5CKr45cRsxOLTYNe+Kkw6BpvQ2c=&#x27; &#x27;sha256-pSHQoV0DFFJ3RiWR8KN90Ice5UoMW8aNSoiOEDeTC/8=&#x27; &#x27;sha256-YZInqT/N7upgnW5i1J5TkIfzp5CKg0E/8b0oRjHS+KE=&#x27; &#x27;sha256-WkoMrV4Etbjc6DA+kFxhzEtwI5qYlGtUKnRPrPBVg7s=&#x27; &#x27;sha256-3dlCT/rZb7Y1ApcQfE9rcm51/Vv/5OQCn/pLli8lMBs=&#x27;; style-src &#x27;sha256-DZUjL5CgJEgu0EH6P9FRhDcv0yBMTVuaswFkiWxywNU=&#x27;; img-src data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f3ec">
   <link rel="icon" href="data:,">
@@ -444,6 +444,7 @@ summary::marker { color: var(--green); }
           <button class="button" id="receipt-text" type="button" data-copy="receiptText" aria-describedby="receipt-note" disabled>下载文字回执</button>
           <button class="button" id="receipt-json" type="button" data-copy="receiptJson" aria-describedby="receipt-note" disabled>下载 JSON 回执</button>
           <button class="button" id="receipt-csv" type="button" data-copy="receiptCsv" aria-describedby="receipt-note" disabled>下载 CSV 回执</button>
+          <button class="button" id="receipt-fixes" type="button" data-copy="receiptFixes" aria-describedby="receipt-note" disabled>下载修复清单</button>
         </div>
       </div>
     </section>
@@ -1951,6 +1952,7 @@ summary::marker { color: var(--green); }
 
   const APP_VERSION = '1.1.0';
   const SCHEMA_VERSION = 1;
+  const CSV_CELL_MAX = 32768;
   const COPY = {
     'zh-CN': {
       title: '本地检查回执',
@@ -2153,6 +2155,8 @@ summary::marker { color: var(--green); }
 
   function csvCell(value) {
     let text = value === null || value === undefined ? '' : String(value);
+    text = text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '');
+    if (text.length > CSV_CELL_MAX) text = text.slice(0, CSV_CELL_MAX - 12) + '[truncated]';
     if (/^[\s\uFEFF]*[=+\-@]/.test(text)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   }
@@ -2171,7 +2175,31 @@ summary::marker { color: var(--green); }
     return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
   }
 
-  const api = Object.freeze({ create, toText, toCsv });
+  function repairText(receipt) {
+    const key = languageKey(receipt.language);
+    const text = COPY[key];
+    const items = receipt.checks.filter((check) => check.status === 'fail');
+    const heading = key === 'en' ? 'Repair checklist' : '修复清单';
+    const none = key === 'en' ? 'No failing items.' : '没有未通过项。';
+    const lines = ['SubmitCheck v' + receipt.appVersion, heading, '',
+      text.result + '  ' + text.states[receipt.state]];
+    if (receipt.source && receipt.source.name) {
+      lines.push(text.source + '  ' + oneLine(receipt.source.name));
+    }
+    lines.push('');
+    if (!items.length) {
+      lines.push(none);
+    } else {
+      for (const item of items) {
+        lines.push('- [' + text.statuses[item.status] + '] ' + oneLine(item.title));
+        if (item.detail) lines.push('  ' + oneLine(item.detail));
+        if (item.fix) lines.push('  ' + text.fix + '  ' + oneLine(item.fix));
+      }
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  const api = Object.freeze({ create, toText, toCsv, repairText });
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else {
@@ -2259,6 +2287,7 @@ summary::marker { color: var(--green); }
       receiptText: '下载文字回执',
       receiptJson: '下载 JSON 回执',
       receiptCsv: '下载 CSV 回执',
+      receiptFixes: '下载修复清单',
       receiptReady: '回执记录规则与检查结果，可能包含文件名。',
       receiptSkipped: '部分规则缺少可核实的元数据，本次无法生成回执。',
       receiptFailed: '未能生成回执。请重新选择规则或提交文件后再试。',
@@ -2379,6 +2408,7 @@ summary::marker { color: var(--green); }
       receiptText: 'Download text receipt',
       receiptJson: 'Download JSON receipt',
       receiptCsv: 'Download CSV receipt',
+      receiptFixes: 'Download repair checklist',
       receiptReady: 'The receipt contains the rules and results and may include file names.',
       receiptSkipped: 'Some rules lack verifiable metadata. A receipt is unavailable for this check.',
       receiptFailed: 'The receipt could not be generated. Select the rules or submission again to retry.',
@@ -2493,6 +2523,7 @@ summary::marker { color: var(--green); }
     element('receipt-text').disabled = !receipt;
     element('receipt-json').disabled = !receipt;
     element('receipt-csv').disabled = !receipt;
+    element('receipt-fixes').disabled = !receipt;
   }
 
   function beginChange() {
@@ -3006,6 +3037,9 @@ summary::marker { color: var(--green); }
   });
   element('receipt-csv').addEventListener('click', () => {
     if (receipt) download(SubmitReceipt.toCsv(receipt), 'submitcheck-receipt.csv', 'text/csv;charset=utf-8');
+  });
+  element('receipt-fixes').addEventListener('click', () => {
+    if (receipt) download(SubmitReceipt.repairText(receipt), 'submitcheck-fixes.txt', 'text/plain;charset=utf-8');
   });
   element('clear').addEventListener('click', () => {
     for (const key of Object.keys(fileSelection)) fileSelection[key] = null;
